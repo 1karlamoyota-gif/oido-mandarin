@@ -1,0 +1,474 @@
+# Vocabulario de partida (NO es la lista del libro). Traducciones al español hechas para esta app.
+# El pinyin y los caracteres se comprueban contra CC-CEDICT al generar los datos.
+# columnas: tradicional	pinyin (número)	español	grupo (w=palabra, s=cambio de tono, c=carácter, p=frase)
+今天	jin1 tian1	hoy	w
+咖啡	ka1 fei1	café	w
+飛機	fei1 ji1	avión	w
+香蕉	xiang1 jiao1	plátano, banana	w
+西瓜	xi1 gua1	sandía	w
+醫生	yi1 sheng1	médico	w
+公司	gong1 si1	empresa	w
+應該	ying1 gai1	deber (debería)	w
+開心	kai1 xin1	contento, alegre	w
+關心	guan1 xin1	preocuparse por alguien	w
+中心	zhong1 xin1	centro	w
+出發	chu1 fa1	salir (de viaje)	w
+書包	shu1 bao1	mochila	w
+春天	chun1 tian1	primavera	w
+秋天	qiu1 tian1	otoño	w
+冬天	dong1 tian1	invierno	w
+參加	can1 jia1	participar	w
+歡迎	huan1 ying2	bienvenido	w
+非常	fei1 chang2	muy, sumamente	w
+工人	gong1 ren2	obrero	w
+商人	shang1 ren2	comerciante	w
+心情	xin1 qing2	estado de ánimo	w
+開學	kai1 xue2	empezar las clases	w
+中學	zhong1 xue2	escuela secundaria	w
+生活	sheng1 huo2	vida (diaria)	w
+家庭	jia1 ting2	familia	w
+新聞	xin1 wen2	noticias	w
+幫忙	bang1 mang2	ayudar	w
+經常	jing1 chang2	a menudo	w
+公園	gong1 yuan2	parque	w
+剛才	gang1 cai2	hace un momento	w
+身體	shen1 ti3	cuerpo, salud	w
+開始	kai1 shi3	empezar	w
+機場	ji1 chang3	aeropuerto	w
+鉛筆	qian1 bi3	lápiz	w
+出口	chu1 kou3	salida	w
+開水	kai1 shui3	agua hervida	w
+家長	jia1 zhang3	padres (de un alumno)	w
+黑板	hei1 ban3	pizarra	w
+方法	fang1 fa3	método, manera	w
+中午	zhong1 wu3	mediodía	w
+吃飯	chi1 fan4	comer	w
+天氣	tian1 qi4	clima, tiempo	w
+生氣	sheng1 qi4	enojarse	w
+商店	shang1 dian4	tienda	w
+書店	shu1 dian4	librería	w
+醫院	yi1 yuan4	hospital	w
+工作	gong1 zuo4	trabajar, trabajo	w
+音樂	yin1 yue4	música	w
+高興	gao1 xing4	contento	w
+生日	sheng1 ri4	cumpleaños	w
+幫助	bang1 zhu4	ayudar, ayuda	w
+車站	che1 zhan4	estación, parada	w
+安靜	an1 jing4	tranquilo, en silencio	w
+出去	chu1 qu4	salir	w
+方便	fang1 bian4	práctico, cómodo	w
+杯子	bei1 zi5	vaso	w
+桌子	zhuo1 zi5	mesa	w
+包子	bao1 zi5	bollo relleno al vapor	w
+箱子	xiang1 zi5	caja, maleta	w
+他們	ta1 men5	ellos	w
+衣服	yi1 fu5	ropa	w
+媽媽	ma1 ma5	mamá	w
+哥哥	ge1 ge5	hermano mayor	w
+先生	xian1 sheng5	señor; esposo	w
+休息	xiu1 xi5	descansar	w
+關係	guan1 xi5	relación	w
+舒服	shu1 fu5	cómodo	w
+清楚	qing1 chu5	claro	w
+消息	xiao1 xi5	noticia	w
+窗戶	chuang1 hu5	ventana	w
+明天	ming2 tian1	mañana (el día)	w
+昨天	zuo2 tian1	ayer	w
+前天	qian2 tian1	anteayer	w
+時間	shi2 jian1	tiempo	w
+旁邊	pang2 bian1	al lado	w
+國家	guo2 jia1	país	w
+房間	fang2 jian1	habitación	w
+毛巾	mao2 jin1	toalla	w
+南方	nan2 fang1	el sur	w
+茶杯	cha2 bei1	taza de té	w
+回家	hui2 jia1	volver a casa	w
+熊貓	xiong2 mao1	oso panda	w
+年輕	nian2 qing1	joven	w
+結婚	jie2 hun1	casarse	w
+同學	tong2 xue2	compañero de clase	w
+銀行	yin2 hang2	banco	w
+學習	xue2 xi2	estudiar	w
+男人	nan2 ren2	hombre	w
+名人	ming2 ren2	persona famosa	w
+年級	nian2 ji2	año escolar, grado	w
+回來	hui2 lai5	volver	w
+回答	hui2 da2	responder	w
+原來	yuan2 lai2	así que…; originalmente	w
+沒有	mei2 you3	no tener; no haber	w
+啤酒	pi2 jiu3	cerveza	w
+牛奶	niu2 nai3	leche	w
+蘋果	ping2 guo3	manzana	w
+游泳	you2 yong3	nadar	w
+詞典	ci2 dian3	diccionario	w
+人口	ren2 kou3	población	w
+糖果	tang2 guo3	caramelo	w
+門口	men2 kou3	entrada, puerta	w
+而且	er2 qie3	además	w
+學校	xue2 xiao4	escuela	w
+顏色	yan2 se4	color	w
+同意	tong2 yi4	estar de acuerdo	w
+牛肉	niu2 rou4	carne de res	w
+黃色	huang2 se4	amarillo	w
+白色	bai2 se4	blanco	w
+紅色	hong2 se4	rojo	w
+文化	wen2 hua4	cultura	w
+能力	neng2 li4	capacidad	w
+結束	jie2 shu4	terminar	w
+迷路	mi2 lu4	perderse	w
+孩子	hai2 zi5	niño, hijo	w
+房子	fang2 zi5	casa	w
+盤子	pan2 zi5	plato	w
+鼻子	bi2 zi5	nariz	w
+名字	ming2 zi5	nombre	w
+時候	shi2 hou5	momento, cuando	w
+學生	xue2 sheng5	estudiante	w
+朋友	peng2 you5	amigo	w
+爺爺	ye2 ye5	abuelo (paterno)	w
+什麼	shen2 me5	qué	w
+瓶子	ping2 zi5	botella	w
+麻煩	ma2 fan5	molestia; molestar	w
+橘子	ju2 zi5	mandarina	w
+葡萄	pu2 tao5	uva	w
+小心	xiao3 xin1	¡cuidado!	w
+老師	lao3 shi1	profesor, profesora	w
+有些	you3 xie1	algunos	w
+每天	mei3 tian1	cada día	w
+首都	shou3 du1	capital	w
+整天	zheng3 tian1	todo el día	w
+火車	huo3 che1	tren	w
+小說	xiao3 shuo1	novela	w
+普通	pu3 tong1	común, normal	w
+演出	yan3 chu1	espectáculo	w
+老人	lao3 ren2	anciano	w
+小學	xiao3 xue2	escuela primaria	w
+有名	you3 ming2	famoso	w
+以前	yi3 qian2	antes	w
+小時	xiao3 shi2	hora (duración)	w
+本來	ben3 lai2	originalmente	w
+起床	qi3 chuang2	levantarse (de la cama)	w
+旅行	lv3 xing2	viajar	w
+水平	shui3 ping2	nivel	w
+女兒	nv3 er2	hija	w
+有時	you3 shi2	a veces	w
+解決	jie3 jue2	resolver	w
+檢查	jian3 cha2	revisar	w
+好看	hao3 kan4	bonito (de ver)	w
+晚飯	wan3 fan4	cena	w
+早飯	zao3 fan4	desayuno	w
+感謝	gan3 xie4	agradecer	w
+考試	kao3 shi4	examen	w
+比賽	bi3 sai4	competencia, partido	w
+有用	you3 yong4	útil	w
+請問	qing3 wen4	disculpe, ¿…? (para preguntar)	w
+米飯	mi3 fan4	arroz cocido	w
+準備	zhun3 bei4	preparar	w
+感冒	gan3 mao4	resfriado	w
+討論	tao3 lun4	discutir, conversar sobre	w
+寫字	xie3 zi4	escribir (caracteres)	w
+走路	zou3 lu4	caminar	w
+主要	zhu3 yao4	principal	w
+以後	yi3 hou4	después	w
+椅子	yi3 zi5	silla	w
+餃子	jiao3 zi5	empanadillas chinas (jiaozi)	w
+本子	ben3 zi5	cuaderno	w
+喜歡	xi3 huan5	gustar	w
+姐姐	jie3 jie5	hermana mayor	w
+奶奶	nai3 nai5	abuela (paterna)	w
+點心	dian3 xin5	bocadillo, dulce	w
+晚上	wan3 shang5	noche	w
+我們	wo3 men5	nosotros	w
+你們	ni3 men5	ustedes	w
+怎麼	zen3 me5	cómo; por qué	w
+暖和	nuan3 huo5	templado, agradable (clima)	w
+大家	da4 jia1	todos	w
+放心	fang4 xin1	quedarse tranquilo	w
+麵包	mian4 bao1	pan	w
+汽車	qi4 che1	auto	w
+上班	shang4 ban1	ir a trabajar	w
+下班	xia4 ban1	salir del trabajo	w
+後天	hou4 tian1	pasado mañana	w
+夏天	xia4 tian1	verano	w
+認真	ren4 zhen1	serio, aplicado	w
+大衣	da4 yi1	abrigo	w
+熱心	re4 xin1	entusiasta, servicial	w
+錄音	lu4 yin1	grabar sonido; grabación	w
+這些	zhe4 xie1	estos	w
+菜單	cai4 dan1	menú (carta)	w
+大學	da4 xue2	universidad	w
+外國	wai4 guo2	extranjero (país)	w
+客人	ke4 ren2	invitado, cliente	w
+問題	wen4 ti2	pregunta, problema	w
+練習	lian4 xi2	practicar	w
+復習	fu4 xi2	repasar	w
+上學	shang4 xue2	ir a la escuela	w
+放學	fang4 xue2	salir de clases	w
+病人	bing4 ren2	paciente, enfermo	w
+太陽	tai4 yang5	sol	w
+地圖	di4 tu2	mapa	w
+去年	qu4 nian2	el año pasado	w
+後來	hou4 lai2	después, más tarde	w
+正常	zheng4 chang2	normal	w
+電腦	dian4 nao3	computadora	w
+電影	dian4 ying3	película	w
+跳舞	tiao4 wu3	bailar	w
+上午	shang4 wu3	mañana (antes del mediodía)	w
+下午	xia4 wu3	tarde	w
+號碼	hao4 ma3	número	w
+報紙	bao4 zhi3	periódico	w
+熱水	re4 shui3	agua caliente	w
+地址	di4 zhi3	dirección (de una casa)	w
+汽水	qi4 shui3	refresco, gaseosa	w
+字典	zi4 dian3	diccionario	w
+外語	wai4 yu3	idioma extranjero	w
+自己	zi4 ji3	uno mismo	w
+再見	zai4 jian4	adiós	w
+電話	dian4 hua4	teléfono	w
+電視	dian4 shi4	televisión	w
+現在	xian4 zai4	ahora	w
+睡覺	shui4 jiao4	dormir	w
+運動	yun4 dong4	hacer ejercicio, deporte	w
+介紹	jie4 shao4	presentar (a alguien)	w
+宿舍	su4 she4	dormitorio estudiantil	w
+照片	zhao4 pian4	foto	w
+漢字	han4 zi4	carácter chino	w
+附近	fu4 jin4	cerca, alrededores	w
+快樂	kuai4 le4	feliz	w
+對面	dui4 mian4	enfrente	w
+上課	shang4 ke4	tener clase	w
+下課	xia4 ke4	terminar la clase	w
+教室	jiao4 shi4	salón de clases	w
+大概	da4 gai4	probablemente	w
+但是	dan4 shi4	pero	w
+意見	yi4 jian4	opinión	w
+謝謝	xie4 xie5	gracias	w
+爸爸	ba4 ba5	papá	w
+弟弟	di4 di5	hermano menor	w
+妹妹	mei4 mei5	hermana menor	w
+太太	tai4 tai5	señora; esposa	w
+帽子	mao4 zi5	sombrero, gorra	w
+筷子	kuai4 zi5	palillos	w
+漂亮	piao4 liang5	bonita, linda	w
+意思	yi4 si5	significado	w
+認識	ren4 shi5	conocer (a alguien)	w
+句子	ju4 zi5	oración (gramatical)	w
+個子	ge4 zi5	estatura	w
+日子	ri4 zi5	día, fecha; vida	w
+豆腐	dou4 fu5	tofu	w
+後面	hou4 mian5	detrás	w
+事情	shi4 qing5	asunto, cosa	w
+可以	ke3 yi3	poder (permiso)	s
+所以	suo3 yi3	por eso	s
+水果	shui3 guo3	fruta	s
+洗澡	xi3 zao3	bañarse	s
+理想	li3 xiang3	ideal	s
+雨傘	yu3 san3	paraguas	s
+老鼠	lao3 shu3	ratón	s
+也許	ye3 xu3	quizás	s
+永遠	yong3 yuan3	para siempre	s
+表演	biao3 yan3	actuar; espectáculo	s
+洗手	xi3 shou3	lavarse las manos	s
+管理	guan3 li3	administrar	s
+展覽	zhan3 lan3	exposición	s
+旅館	lv3 guan3	hotel	s
+保險	bao3 xian3	seguro (póliza)	s
+語法	yu3 fa3	gramática	s
+手錶	shou3 biao3	reloj de pulsera	s
+一起	yi1 qi3	juntos	s
+一定	yi1 ding4	seguro, sin falta	s
+一樣	yi1 yang4	igual	s
+一下	yi1 xia4	un momento, un poco	s
+一共	yi1 gong4	en total	s
+一半	yi1 ban4	la mitad	s
+一般	yi1 ban1	generalmente	s
+一直	yi1 zhi2	todo recto; siempre	s
+一些	yi1 xie1	algunos	s
+一切	yi1 qie4	todo	s
+一同	yi1 tong2	juntos	s
+一生	yi1 sheng1	toda la vida	s
+一邊	yi1 bian1	mientras; a un lado	s
+不要	bu4 yao4	no (querer); no hagas…	s
+不用	bu4 yong4	no hace falta	s
+不錯	bu4 cuo4	no está mal, bueno	s
+不過	bu4 guo4	pero, sin embargo	s
+不對	bu4 dui4	no es correcto	s
+不必	bu4 bi4	no es necesario	s
+不但	bu4 dan4	no solo	s
+不夠	bu4 gou4	no alcanza	s
+不見	bu4 jian4	no ver; desaparecer	s
+不同	bu4 tong2	diferente	s
+不安	bu4 an1	inquieto	s
+不久	bu4 jiu3	pronto, poco después	s
+不少	bu4 shao3	bastante, muchos	s
+不行	bu4 xing2	no se puede; no sirve	s
+不管	bu4 guan3	no importa (qué…)	s
+對不起	dui4 bu5 qi3	perdón, lo siento	p
+沒關係	mei2 guan1 xi5	no importa, no pasa nada	p
+為什麼	wei4 shen2 me5	¿por qué?	p
+怎麼樣	zen3 me5 yang4	¿qué tal?, ¿cómo?	p
+圖書館	tu2 shu1 guan3	biblioteca	p
+電影院	dian4 ying3 yuan4	cine	p
+星期天	xing1 qi1 tian1	domingo	p
+飯館	fan4 guan3	restaurante	w
+您	nin2	usted	c
+茶	cha2	té	c
+水	shui3	agua	c
+菜	cai4	plato de comida; verdura	c
+飯	fan4	arroz cocido; comida	c
+買	mai3	comprar	c
+賣	mai4	vender	c
+錢	qian2	dinero	c
+本	ben3	(clasificador de libros)	c
+書	shu1	libro	c
+字	zi4	carácter, letra	c
+學	xue2	aprender	c
+寫	xie3	escribir	c
+話	hua4	palabras, lo que se dice	c
+月	yue4	mes; luna	c
+年	nian2	año	c
+點	dian3	punto; en punto (hora)	c
+去	qu4	ir	c
+來	lai2	venir	c
+到	dao4	llegar	c
+走	zou3	caminar; irse	c
+路	lu4	camino	c
+近	jin4	cerca	c
+很	hen3	muy	c
+太	tai4	demasiado	c
+也	ye3	también	c
+再	zai4	otra vez	c
+就	jiu4	entonces; justo	c
+有	you3	tener; haber	c
+想	xiang3	pensar; querer	c
+能	neng2	poder (capacidad)	c
+做	zuo4	hacer	c
+用	yong4	usar	c
+等	deng3	esperar	c
+找	zhao3	buscar	c
+貴	gui4	caro	c
+小	xiao3	pequeño	c
+多	duo1	mucho	c
+新	xin1	nuevo	c
+高	gao1	alto	c
+快	kuai4	rápido	c
+慢	man4	lento	c
+熱	re4	caliente, caluroso	c
+冷	leng3	frío	c
+忙	mang2	ocupado	c
+鞋	xie2	zapato	c
+紅	hong2	rojo	c
+白	bai2	blanco	c
+黑	hei1	negro	c
+藍	lan2	azul	c
+綠	lv4	verde	c
+黃	huang2	amarillo	c
+手	shou3	mano	c
+口	kou3	boca	c
+狗	gou3	perro	c
+貓	mao1	gato	c
+魚	yu2	pez, pescado	c
+雞	ji1	pollo	c
+牛	niu2	vaca, buey	c
+肉	rou4	carne	c
+酒	jiu3	bebida alcohólica	c
+碗	wan3	tazón	c
+門	men2	puerta	c
+床	chuang2	cama	c
+馬	ma3	caballo	c
+罵	ma4	regañar, insultar	c
+麻	ma2	cáñamo; adormecido	c
+八	ba1	ocho	c
+拔	ba2	arrancar	c
+熟	shu2	maduro; cocido; conocido	c
+樹	shu4	árbol	c
+他	ta1	él	c
+她	ta1	ella	c
+我	wo3	yo	c
+跟	gen1	con	c
+在	zai4	estar (en un lugar)	c
+從	cong2	desde	c
+對	dui4	correcto; hacia	c
+姓	xing4	apellidarse	c
+叫	jiao4	llamarse; llamar	c
+是	shi4	ser	c
+人	ren2	persona	c
+吃	chi1	comer	c
+三	san1	tres	c
+四	si4	cuatro	c
+五	wu3	cinco	c
+七	qi1	siete	c
+九	jiu3	nueve	c
+十	shi2	diez	c
+二	er4	dos	c
+百	bai3	cien	c
+千	qian1	mil	c
+萬	wan4	diez mil	c
+天	tian1	cielo; día	c
+山	shan1	montaña	c
+花	hua1	flor; gastar	c
+飛	fei1	volar	c
+雨	yu3	lluvia	c
+雪	xue3	nieve	c
+風	feng1	viento	c
+米	mi3	arroz (crudo); metro	c
+糖	tang2	azúcar; dulce	c
+筆	bi3	bolígrafo, lápiz	c
+紙	zhi3	papel	c
+河	he2	río	c
+湖	hu2	lago	c
+海	hai3	mar	c
+草	cao3	hierba	c
+窗	chuang1	ventana	c
+唱	chang4	cantar	c
+歌	ge1	canción	c
+笑	xiao4	reír, sonreír	c
+哭	ku1	llorar	c
+跑	pao3	correr	c
+跳	tiao4	saltar	c
+站	zhan4	estar de pie; estación	c
+開	kai1	abrir	c
+關	guan1	cerrar	c
+送	song4	regalar; llevar a alguien	c
+問	wen4	preguntar	c
+答	da2	responder	c
+洗	xi3	lavar	c
+穿	chuan1	ponerse (ropa)	c
+住	zhu4	vivir (en un lugar)	c
+病	bing4	enfermedad	c
+痛	tong4	doler	c
+晚	wan3	tarde (hora)	c
+早	zao3	temprano	c
+東	dong1	este	c
+西	xi1	oeste	c
+南	nan2	sur	c
+北	bei3	norte	c
+外	wai4	afuera	c
+前	qian2	adelante	c
+後	hou4	atrás, después	c
+男	nan2	hombre, masculino	c
+女	nv3	mujer, femenino	c
+老	lao3	viejo	c
+哥	ge1	hermano mayor	c
+票	piao4	boleto	c
+怕	pa4	tener miedo	c
+愛	ai4	amar	c
+冰	bing1	hielo	c
+雲	yun2	nube	c
+星	xing1	estrella	c
+桌	zhuo1	mesa	c
+杯	bei1	vaso, taza	c
+刀	dao1	cuchillo	c
+車	che1	vehículo	c
+船	chuan2	barco	c
+腳	jiao3	pie	c
+頭	tou2	cabeza	c
+心	xin1	corazón	c
+眼	yan3	ojo	c
+耳	er3	oreja	c
+牙	ya2	diente	c
+鼻	bi2	nariz	c
+臉	lian3	cara	c
+家	jia1	casa, familia	c
+坐	zuo4	sentarse	c
+左	zuo3	izquierda	c
+右	you4	derecha	c
