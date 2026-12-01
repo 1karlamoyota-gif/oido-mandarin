@@ -4,3 +4,4 @@ dist
 .DS_Store
 test-results
 oido-mandarin-sitio.zip
+*.tsbuildinfo
