@@ -1,5 +1,5 @@
 import { readToneToken } from './marks';
-import { decompose } from './spell';
+import { decompose, spell } from './spell';
 import { SYLLABLE_SET } from './inventory';
 import { splitPinyin, splitPinyinAlternative, toMarked, toneNameEs } from './syllable';
 import type { Syl, Tone } from './types';
@@ -46,6 +46,13 @@ function matchScore(parts: string[], expected: ExpectedSyl[]): number {
     if (d.final === exp.final) score++;
   });
   return score;
+}
+
+/** La final como se ve escrita (ui), y entre paréntesis la forma completa (uei) si cambia. */
+function finalLabel(initial: ExpectedSyl['initial'], final: ExpectedSyl['final']): string {
+  const w = spell(initial, final);
+  const shown = initial === '' ? w : w.slice(initial.length);
+  return shown === final ? final : `${shown} (forma completa: ${final})`;
 }
 
 function initialLabel(i: string): string {
@@ -104,7 +111,7 @@ export function gradeDictation(input: string, expected: ExpectedSyl[]): Dictatio
       }
       if (g.final === 'wrong') {
         counts.final++;
-        g.notes.push(`Final: escribiste ${d.final}, era ${exp.final}.`);
+        g.notes.push(`Final: escribiste ${finalLabel(d.initial, d.final)}, era ${finalLabel(exp.initial, exp.final)}.`);
       }
       if (g.initial === 'ok' && g.final === 'ok' && !d.spelledCorrectly) {
         g.spellingNote = `El sonido está bien, pero se escribe "${d.canonical}" (no "${tok.letters}").`;

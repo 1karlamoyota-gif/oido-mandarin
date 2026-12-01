@@ -296,3 +296,10 @@ describe('D. Separación ambigua', () => {
     expect(g.syllables[1].initial).toBe('missing');
   });
 });
+
+describe('D. Mensajes de la final', () => {
+  it('muestra la forma escrita y la completa', () => {
+    const g = gradeDictation('sha3', [syl('shui3')]);
+    expect(g.syllables[0].notes.join(' ')).toContain('era ui (forma completa: uei)');
+  });
+});
