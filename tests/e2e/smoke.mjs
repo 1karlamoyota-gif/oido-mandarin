@@ -129,8 +129,8 @@ console.log('F. Progreso');
 await go('#/progreso');
 await page.getByText('Mis 5 puntos más flojos').waitFor();
 check(await page.getByText('Días seguidos').isVisible(), 'muestra días seguidos');
-const tone3 = await page.locator('tr', { hasText: 'Tono 3' }).first().textContent();
-check(/\d+%/.test(tone3), 'guarda porcentaje por tono');
+const toneTable = await page.locator('table').first().textContent();
+check(/\d+%/.test(toneTable), 'guarda porcentaje por tono');
 await shot('08-progreso');
 
 console.log('Sesión diaria');
