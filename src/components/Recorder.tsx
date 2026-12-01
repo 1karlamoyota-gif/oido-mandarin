@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 function pickMime(): string {
   const options = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus'];
@@ -8,69 +8,95 @@ function pickMime(): string {
   return '';
 }
 
-/** Grabadora con el micrófono. Devuelve el audio grabado (Blob). */
-export function Recorder({ onRecorded, maxSeconds = 15 }: { onRecorded: (b: Blob) => void; maxSeconds?: number }) {
-  const [state, setState] = useState<'idle' | 'rec' | 'error'>('idle');
-  const [err, setErr] = useState('');
+/** Micrófono: start() empieza a grabar; stop() devuelve el audio grabado. */
+export function useRecorder(maxSeconds = 15) {
+  const [recording, setRecording] = useState(false);
   const [secs, setSecs] = useState(0);
-  const recRef = useRef<MediaRecorder | null>(null);
+  const [error, setError] = useState('');
+  const rec = useRef<MediaRecorder | null>(null);
+  const done = useRef<((b: Blob | null) => void) | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => stop(), []);
+  const stop = useCallback((): Promise<Blob | null> => {
+    window.clearInterval(timer.current);
+    return new Promise((resolve) => {
+      const r = rec.current;
+      if (!r || r.state === 'inactive') return resolve(null);
+      done.current = resolve;
+      r.stop();
+    });
+  }, []);
 
-  async function start() {
-    setErr('');
+  const start = useCallback(async (): Promise<boolean> => {
+    setError('');
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setState('error');
-      setErr('Este navegador no permite grabar. Prueba con Chrome (Android) o Safari (iPhone) actualizados.');
-      return;
+      setError('Este navegador no permite grabar. Prueba con Chrome (Android) o Safari (iPhone) actualizados.');
+      return false;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Sin "mejoras" automáticas: alteran la voz y la curva de tono.
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
       const mime = pickMime();
-      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       const chunks: Blob[] = [];
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      rec.onstop = () => {
+      r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
-        if (blob.size > 0) onRecorded(blob);
+        setRecording(false);
+        const blob = chunks.length ? new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' }) : null;
+        done.current?.(blob);
+        done.current = null;
       };
-      rec.start();
-      recRef.current = rec;
-      setState('rec');
+      r.start();
+      rec.current = r;
+      setRecording(true);
       setSecs(0);
       const t0 = Date.now();
       timer.current = window.setInterval(() => {
         const s = Math.floor((Date.now() - t0) / 1000);
         setSecs(s);
-        if (s >= maxSeconds) stop();
+        if (s >= maxSeconds) void stop();
       }, 250);
+      return true;
     } catch {
-      setState('error');
-      setErr('No tengo permiso para usar el micrófono. Revisa los permisos del navegador.');
+      setError('No tengo permiso para usar el micrófono. Revisa los permisos del navegador.');
+      return false;
     }
-  }
+  }, [maxSeconds, stop]);
 
-  function stop() {
-    window.clearInterval(timer.current);
-    if (recRef.current && recRef.current.state !== 'inactive') recRef.current.stop();
-    recRef.current = null;
-    setState((s) => (s === 'rec' ? 'idle' : s));
-  }
+  useEffect(
+    () => () => {
+      window.clearInterval(timer.current);
+      if (rec.current && rec.current.state !== 'inactive') rec.current.stop();
+    },
+    [],
+  );
+  return { start, stop, recording, secs, error };
+}
 
+/** Botón de grabar / parar. */
+export function Recorder({ onRecorded, maxSeconds = 15, label = '🎙️ Grabar' }: { onRecorded: (b: Blob) => void; maxSeconds?: number; label?: string }) {
+  const { start, stop, recording, secs, error } = useRecorder(maxSeconds);
   return (
     <div>
-      {state !== 'rec' ? (
-        <button className="btn block" onClick={start}>
-          🎙️ Grabar
+      {!recording ? (
+        <button className="btn block" onClick={() => void start()}>
+          {label}
         </button>
       ) : (
-        <button className="btn primary block" onClick={stop}>
+        <button
+          className="btn primary block"
+          onClick={async () => {
+            const b = await stop();
+            if (b) onRecorded(b);
+          }}
+        >
           ⏹ Parar ({secs} s)
         </button>
       )}
-      {err && <div className="note">{err}</div>}
+      {error && <div className="note">{error}</div>}
     </div>
   );
 }

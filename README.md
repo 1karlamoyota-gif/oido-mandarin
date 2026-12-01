@@ -6,6 +6,7 @@ App web (PWA) para entrenar en el celular, en español:
 - **B. Sonidos parecidos**: con aire / sin aire, j q x · zh ch sh · z c s, ü / u, n / ng, r / l.
 - **C. Reglas de pinyin**: y, w, yu, iu/ui/un, ü sin puntos, sílabas que no existen, marca del tono, pinyin ↔ zhuyin.
 - **D. Dictado**: sílabas, palabras y frases, corregido por partes (inicial, final, tono).
+- **E. Mi voz**: grabo mi voz y veo mi curva de tono junto a la del nativo (A/B y shadowing). Es una guía visual, sin puntajes.
 - **F. Repaso y progreso**: repetición espaciada, sesión diaria de 35 min, repaso de la noche, prueba de clase y progreso.
 
 Funciona **sin internet** después de abrirla la primera vez. **No usa voz sintética**: solo grabaciones de personas.
@@ -51,6 +52,10 @@ En **Mis palabras y audios**:
 
 Las dos voces son de **China continental**. Las traducciones al español de `data-src/palabras.tsv` se hicieron para esta app
 a partir de CC-CEDICT, por eso esa lista se comparte con licencia CC BY-SA 4.0. El código de la app se puede usar libremente.
+
+La curva de tono (parte E) se calcula en el teléfono con el algoritmo YIN (de Cheveigné y Kawahara, 2002), escrito
+para esta app (`src/lib/pitch.ts`): la biblioteca `pitchy` fallaba con el final del 4.º tono y `pitchfinder` tiene
+licencia GPL. Tu voz no sale del dispositivo.
 
 Se quitaron de los ejercicios de tono 5 sílabas y 8 caracteres cuya curva de tono, medida con `scripts/check_tones.py`,
 podría no coincidir con su etiqueta.

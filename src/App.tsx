@@ -5,6 +5,7 @@ import { DictationScreen, PairsScreen, PinyinScreen, TonesScreen } from './scree
 import { ClassTestScreen, NightScreen, SessionScreen } from './screens/Session';
 import { ProgressScreen } from './screens/Progress';
 import { LibraryScreen } from './screens/LibraryScreen';
+import { VoiceScreen } from './screens/VoiceScreen';
 import { CreditsScreen, HelpScreen, HomeScreen, SettingsScreen } from './screens/Other';
 
 const ROUTES: Record<string, { title: string; el: () => React.ReactElement }> = {
@@ -15,6 +16,7 @@ const ROUTES: Record<string, { title: string; el: () => React.ReactElement }> = 
   pares: { title: 'B. Sonidos parecidos', el: () => <PairsScreen /> },
   pinyin: { title: 'C. Reglas de pinyin', el: () => <PinyinScreen /> },
   dictado: { title: 'D. Dictado', el: () => <DictationScreen /> },
+  voz: { title: 'E. Mi voz y mi curva de tono', el: () => <VoiceScreen /> },
   prueba: { title: 'Prueba de clase', el: () => <ClassTestScreen /> },
   progreso: { title: 'Mi progreso', el: () => <ProgressScreen /> },
   biblioteca: { title: 'Mis palabras y audios', el: () => <LibraryScreen /> },

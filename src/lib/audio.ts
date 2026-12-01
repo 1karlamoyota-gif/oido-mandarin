@@ -75,10 +75,19 @@ export function stopAudio(): void {
  * Devuelve una promesa que termina cuando acaba el último.
  */
 export async function playSequence(srcs: AudioSrc[], gapMs = 600): Promise<void> {
+  const bufs = await Promise.all(srcs.map(loadBuffer));
+  return playBuffers(bufs, gapMs);
+}
+
+/** Decodifica un audio grabado (Blob) para analizarlo o reproducirlo. */
+export async function decodeBlob(b: Blob): Promise<AudioBuffer> {
+  return getCtx().decodeAudioData(await b.arrayBuffer());
+}
+
+export async function playBuffers(bufs: AudioBuffer[], gapMs = 600): Promise<void> {
   stopAudio();
   const c = getCtx();
   if (c.state === 'suspended') await c.resume();
-  const bufs = await Promise.all(srcs.map(loadBuffer));
   let t = c.currentTime + 0.05;
   const nodes: AudioBufferSourceNode[] = [];
   for (const b of bufs) {

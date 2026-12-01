@@ -50,6 +50,10 @@ export function HomeScreen() {
           <b>D. Dictado</b>
           <span>Sílabas, palabras y frases</span>
         </a>
+        <a className="tile" href="#/voz">
+          <b>E. Mi voz</b>
+          <span>Mi curva de tono junto a la del nativo; shadowing</span>
+        </a>
         <a className="tile" href="#/prueba">
           <b>Prueba de clase</b>
           <span>20 preguntas de un tema</span>
@@ -269,7 +273,10 @@ export function CreditsScreen() {
       </div>
       <div className="card">
         <h3>Programas</h3>
-        <p className="small">React, Vite, idb y Workbox (licencias MIT).</p>
+        <p className="small">
+          React, Vite, idb y Workbox (licencias MIT). La curva de tono usa el algoritmo YIN (de Cheveigné y Kawahara,
+          2002), escrito para esta app.
+        </p>
       </div>
       <div className="card">
         <h3>Investigación en la que se basa</h3>
