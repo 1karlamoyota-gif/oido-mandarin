@@ -82,12 +82,21 @@ def to_wav(mp3):
     return path
 
 
-def http(req, timeout=60):
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode('utf8', 'replace')
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode('utf8', 'replace')
+def http(req, timeout=60, tries=4):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read().decode('utf8', 'replace')
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 502, 503, 504) and k < tries - 1:
+                time.sleep(2 * (k + 1))
+                continue
+            return e.code, e.read().decode('utf8', 'replace')
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if k == tries - 1:
+                return 0, f'error de conexión: {e}'
+            time.sleep(2 * (k + 1))
+    return 0, 'sin respuesta'
 
 
 def azure(case, region, locale):
@@ -119,9 +128,9 @@ def toneperfect(case):
                   'Content-Type: audio/mpeg\r\n\r\n').encode() + audio + b'\r\n')
     parts.append(f'--{boundary}--\r\n'.encode())
     req = urllib.request.Request('https://api.toneperfect.app/v1/assess', data=b''.join(parts), method='POST', headers={
-        'Authorization': 'Bearer PROXY',
+        'Authorization': 'Bearer ' + os.environ.get('TONEPERFECT_API_KEY', 'PROXY'),
         'Content-Type': f'multipart/form-data; boundary={boundary}',
-        'Idempotency-Key': f"oido-{case['kind']}-{case['text']}-{case['heard']}",
+        'Idempotency-Key': f"oido-{case['kind']}-{case['pinyin']}-{case['heard']}",
     })
     return http(req)
 
@@ -142,10 +151,12 @@ def main():
         print(len(cases), 'casos')
         return
     name = f'azure-{args.locale}' if args.azure else 'toneperfect'
+    path = os.path.join(OUT, f'{name}.json')
     results = []
     for i, c in enumerate(cases):
         status, body = azure(c, args.azure, args.locale) if args.azure else toneperfect(c)
         results.append({**c, 'status': status, 'response': body})
+        json.dump(results, open(path, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
         print(f'[{i + 1}/{len(cases)}] {c["kind"]} {c["text"]} ← {c["heard"]}: HTTP {status}', file=sys.stderr)
         if status in (401, 403):
             print(body[:500], file=sys.stderr)
@@ -154,8 +165,6 @@ def main():
             print('Primera respuesta con error, me detengo para revisar:', body[:800], file=sys.stderr)
             break
         time.sleep(0.4)
-    path = os.path.join(OUT, f'{name}.json')
-    json.dump(results, open(path, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     print('Guardado en', path)
 
 
