@@ -15,7 +15,7 @@ GitHub: solo en Cloudflare.
 ## 2. Cloudflare: el servidor (gratis, sin tarjeta)
 1. Crea tu cuenta en https://dash.cloudflare.com/sign-up
 2. En el menú, abre **Workers & Pages** (o **Compute → Workers**). Si te pide elegir un **subdominio** `workers.dev`, elige
-   uno (por ejemplo `karla-tutor`).
+   uno (por ejemplo `mi-tutor`).
 3. Copia tu **Account ID** (aparece a la derecha en esa página, o en la dirección del navegador).
 4. Crea un permiso para GitHub: ícono de tu perfil → **My Profile** → **API Tokens** → **Create Token** → plantilla
    **"Edit Cloudflare Workers"** → **Use template** → en *Account Resources* elige tu cuenta, en *Zone Resources* "All
@@ -33,7 +33,7 @@ GitHub: solo en Cloudflare.
 2. Tipo **Secret**, nombre `ANTHROPIC_API_KEY`, valor: tu clave de Claude (paso 1.4) → **Deploy**.
 3. **Add** otra vez: tipo **Secret**, nombre `ACCESS_CODE`, valor: un código que inventes (por ejemplo tres palabras y
    un número: `mango-lluvia-taipei-27`). Sirve para que solo tu celular pueda usar tu servidor. **Deploy**.
-4. Copia la dirección del servidor: aparece arriba, algo como `https://oido-tutor.karla-tutor.workers.dev`.
+4. Copia la dirección del servidor: aparece arriba, algo como `https://oido-tutor.mi-tutor.workers.dev`.
 
 ## 5. En la app
 **H. Conversar** → **Servidor y voz** → pega la dirección y el código → **Probar conexión** (debe decir ✓ Conectado)

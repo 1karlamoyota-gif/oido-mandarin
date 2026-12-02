@@ -9,9 +9,9 @@ function memKV(): KV & { data: Map<string, string> } {
 }
 
 const turn = {
-  heard: '我叫卡拉',
+  heard: '我叫安娜',
   correction: { needed: false, better_hanzi: '', better_pinyin: '', note_es: '' },
-  reply: { hanzi: '你好，卡拉！你是哪國人？', pinyin: 'nǐ hǎo, Kǎlā! nǐ shì nǎ guó rén?', es: '¡Hola, Karla! ¿De qué país eres?' },
+  reply: { hanzi: '你好，安娜！你是哪國人？', pinyin: 'nǐ hǎo, Ānnà! nǐ shì nǎ guó rén?', es: '¡Hola, Ana! ¿De qué país eres?' },
   new_words: [],
   note_es: '',
 };
@@ -121,12 +121,12 @@ describe('Servidor del tutor', () => {
     const messages = [
       { role: 'user', content: '[EMPEZAR]' },
       { role: 'assistant', content: [{ type: 'text', text: JSON.stringify(turn) }] },
-      { role: 'user', content: '我是厄瓜多人' },
+      { role: 'user', content: '我是墨西哥人' },
     ];
     const r = await h(req('/summary', { setup, messages }), env());
     expect(((await r.json()) as { data: { summary_es: string } }).data.summary_es).toBe('Bien.');
-    expect(String(cap.params!.messages[0].content)).toContain('Tutor: 你好，卡拉！');
-    expect(String(cap.params!.messages[0].content)).toContain('Alumna: 我是厄瓜多人');
+    expect(String(cap.params!.messages[0].content)).toContain('Tutor: 你好，安娜！');
+    expect(String(cap.params!.messages[0].content)).toContain('Alumna: 我是墨西哥人');
   });
   it('calcula el costo con el precio de Sonnet 5.5', () => {
     expect(costUsd('claude-sonnet-5-5', { input_tokens: 1e6, output_tokens: 1e6, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 0 } as never)).toBeCloseTo(12.1);

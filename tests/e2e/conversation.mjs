@@ -38,8 +38,8 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       data: {
         summary_es: '¡Muy bien! Te presentaste con frases claras.',
-        errors: [{ said: '我是厄瓜多', better_hanzi: '我是厄瓜多人', better_pinyin: 'wǒ shì Èguāduō rén', note_es: 'Para decir tu nacionalidad agrega 人.' }],
-        new_words: [{ hanzi: '厄瓜多', pinyin: 'Èguāduō', es: 'Ecuador' }],
+        errors: [{ said: '我是墨西哥', better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Para decir tu nacionalidad agrega 人.' }],
+        new_words: [{ hanzi: '墨西哥', pinyin: 'Mòxīgē', es: 'México' }],
       },
       cost_usd: 0.002,
     });
@@ -47,11 +47,11 @@ const server = http.createServer(async (req, res) => {
   const last = j.messages[j.messages.length - 1].content;
   let data;
   if (last === '[EMPEZAR]') data = turn({ hanzi: '你好！你叫什麼名字？', pinyin: 'nǐ hǎo! nǐ jiào shénme míngzi?', es: '¡Hola! ¿Cómo te llamas?' });
-  else if (last.includes('[AYUDA]')) data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是厄瓜多人。' });
-  else if (last.includes('厄瓜多'))
+  else if (last.includes('[AYUDA]')) data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是墨西哥人。' });
+  else if (last.includes('墨西哥'))
     data = turn(
-      { hanzi: '厄瓜多很遠！', pinyin: 'Èguāduō hěn yuǎn!', es: '¡Ecuador está lejos!' },
-      { heard: last, correction: { needed: true, better_hanzi: '我是厄瓜多人', better_pinyin: 'wǒ shì Èguāduō rén', note_es: 'Agrega 人 al final.' }, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
+      { hanzi: '墨西哥很遠！', pinyin: 'Mòxīgē hěn yuǎn!', es: '¡México está lejos!' },
+      { heard: last, correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Agrega 人 al final.' }, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
     );
   else data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { heard: last });
   send({ ok: true, data, assistant_content: [{ type: 'text', text: JSON.stringify(data) }], cost_usd: 0.001, spent: { day: 0.01, month: 0.2 } });
@@ -83,9 +83,9 @@ check(await page.getByText('nǐ hǎo! nǐ jiào shénme míngzi?').isVisible(), 
 await page.getByText('你好！你叫什麼名字？').click();
 check(await page.getByText('¡Hola! ¿Cómo te llamas?').isVisible(), 'al tocar muestra el español');
 for (const b of ['請再說一次', '慢一點', 'Ayuda en español']) check(await page.getByText(b).first().isVisible(), `botón ${b}`);
-await page.getByLabel('Tu respuesta').fill('我是厄瓜多');
+await page.getByLabel('Tu respuesta').fill('我是墨西哥');
 await page.getByText('Enviar').click();
-await page.getByText('厄瓜多很遠！').waitFor();
+await page.getByText('墨西哥很遠！').waitFor();
 check(await page.getByText('Mejor:').isVisible(), 'muestra la corrección');
 check(await page.getByText('Agrega 人 al final.').isVisible(), 'explica la corrección en español');
 await page.getByText('🆘 Ayuda en español').click();
@@ -97,7 +97,7 @@ check(!JSON.stringify(received).includes('sk-'), 'el celular no envía ninguna c
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/10-conversacion.png`, fullPage: true });
 await page.getByText('Terminar y ver resumen').click();
 await page.getByText('Resumen de la conversación').waitFor();
-check(await page.getByText('我是厄瓜多人').first().isVisible(), 'el resumen muestra los errores');
+check(await page.getByText('我是墨西哥人').first().isVisible(), 'el resumen muestra los errores');
 await page.getByText(/Guardé \d+ palabras/).waitFor();
 check(true, 'guarda las palabras nuevas para el repaso');
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/11-resumen.png`, fullPage: true });
