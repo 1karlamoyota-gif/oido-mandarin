@@ -177,6 +177,7 @@ export function NightScreen() {
     { kind: 'rule-mark' },
     { kind: 'rule-zhuyin' },
     { kind: 'dictation' },
+    { kind: 'flash' },
   ];
   if (go) {
     const config: PracticeConfig =

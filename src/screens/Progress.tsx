@@ -20,6 +20,8 @@ export function tagLabel(tag: string): string {
       return v === '33' ? 'Cambio 3+3' : v === 'yi' ? 'Cambios de 一' : 'Cambios de 不';
     case 'neutral':
       return '¿Tono neutro?';
+    case 'flash':
+      return 'Palabras de conversación';
     case 'rule':
       return { combine: 'Juntar y escribir', exists: '¿Existe la sílaba?', mark: 'Marca del tono', zhuyin: 'Pinyin ↔ zhuyin' }[v] ?? v;
     case 'spell':

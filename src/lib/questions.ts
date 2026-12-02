@@ -49,7 +49,8 @@ export type Kind =
   | 'rule-exists'
   | 'rule-mark'
   | 'rule-zhuyin'
-  | 'dictation';
+  | 'dictation'
+  | 'flash';
 
 export const KIND_LABEL: Record<Kind, string> = {
   'tone-syl': 'Tono de una sílaba',
@@ -63,6 +64,7 @@ export const KIND_LABEL: Record<Kind, string> = {
   'rule-mark': '¿Dónde va la marca?',
   'rule-zhuyin': 'Pinyin y zhuyin',
   dictation: 'Dictado',
+  flash: 'Tarjeta de palabra',
 };
 
 export type Question =
@@ -76,7 +78,8 @@ export type Question =
   | { kind: 'rule-exists'; key: string; syl: string; exists: boolean; reason?: NonExistReason }
   | { kind: 'rule-mark'; key: string; written: string; tone: Tone; answerIdx: number }
   | { kind: 'rule-zhuyin'; key: string; dir: 'p2z' | 'z2p'; syl: Syl; options: Syl[]; answer: number }
-  | { kind: 'dictation'; key: string; entry: DictEntry };
+  | { kind: 'dictation'; key: string; entry: DictEntry }
+  | { kind: 'flash'; key: string; item: Item };
 
 export interface Ctx {
   lib: Library;
@@ -173,6 +176,14 @@ export function makeQuestion(kind: Kind, ctx: Ctx, focus: Focus = {}): Question 
       return makeMark(ctx);
     case 'rule-zhuyin':
       return makeZhuyin(ctx);
+    case 'flash': {
+      // Palabras y correcciones que salieron en las conversaciones (solo texto: no tienen audio humano)
+      const pool = lib.items
+        .filter((i) => i.g === 'u' && /^(Conversación|Correcciones)/.test(i.lesson ?? ''))
+        .map((i) => ({ key: `fl:${i.id}`, item: i }));
+      const e = pickNext(restrict(pool, ctx), cards, recent, Date.now(), { newWindow: 10 });
+      return e && { kind, key: e.key, item: e.item };
+    }
     case 'dictation': {
       const level = focus.dictLevel ?? 'syl';
       const pool = cached(lib, `dc:${level}:${focus.lesson ?? ''}`, () => dictationPool(lib, level, focus.lesson));

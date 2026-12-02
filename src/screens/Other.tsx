@@ -54,6 +54,10 @@ export function HomeScreen() {
           <b>E. Mi voz</b>
           <span>Mi curva de tono junto a la del nativo; shadowing</span>
         </a>
+        <a className="tile" href="#/conversar">
+          <b>H. Conversar</b>
+          <span>Con un tutor (IA) en situaciones de Taipéi · necesita internet</span>
+        </a>
         <a className="tile" href="#/prueba">
           <b>Prueba de clase</b>
           <span>20 preguntas de un tema</span>
@@ -263,6 +267,14 @@ export function CreditsScreen() {
         <p className="small">
           No se pudieron revisar sus condiciones de uso (la página no fue accesible desde aquí), así que no se usa. Si
           revisas sus condiciones y lo permiten, se puede agregar.
+        </p>
+      </div>
+      <div className="card">
+        <h3>Conversación (parte H)</h3>
+        <p className="small">
+          El tutor es Claude Sonnet 5.5 (Anthropic), a través de tu propio servidor. Su voz es una voz artificial de tu
+          celular y el reconocimiento de tu voz lo hace el navegador (Google en Chrome, Apple en Safari). Solo se usan en
+          la conversación, nunca en los ejercicios.
         </p>
       </div>
       <div className="card">

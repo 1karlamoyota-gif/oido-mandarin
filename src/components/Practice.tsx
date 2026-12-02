@@ -135,5 +135,7 @@ function describe(q: Question): string {
       return `Zhuyin de ${toMarked(q.syl)}`;
     case 'dictation':
       return `Dictado ${q.entry.item?.h ?? ''} ${q.entry.expected.map(toMarked).join(' ')}`;
+    case 'flash':
+      return `Palabra: ${q.item.h} (${q.item.es})`;
   }
 }

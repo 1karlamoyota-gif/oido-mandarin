@@ -1,0 +1,14 @@
+# Servidor del tutor de conversación (parte H) en Cloudflare Workers.
+# Los secretos (ANTHROPIC_API_KEY y ACCESS_CODE) NO van aquí: se guardan en el panel de Cloudflare.
+name = "oido-tutor"
+main = "worker/src/index.ts"
+compatibility_date = "2025-09-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://1karlamoyota-gif.github.io"
+MONTHLY_LIMIT_USD = "8"
+DAILY_LIMIT_USD = "0.6"
+
+# Contador de gasto (límite diario y mensual). Wrangler crea este almacenamiento al publicar.
+[[kv_namespaces]]
+binding = "USAGE"

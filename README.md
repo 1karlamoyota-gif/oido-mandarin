@@ -7,6 +7,9 @@ App web (PWA) para entrenar en el celular, en español:
 - **C. Reglas de pinyin**: y, w, yu, iu/ui/un, ü sin puntos, sílabas que no existen, marca del tono, pinyin ↔ zhuyin.
 - **D. Dictado**: sílabas, palabras y frases, corregido por partes (inicial, final, tono).
 - **E. Mi voz**: grabo mi voz y veo mi curva de tono junto a la del nativo (A/B y shadowing). Es una guía visual, sin puntajes.
+- **H. Conversar**: un tutor con IA (Claude Sonnet 5.5) conversa contigo en mandarín de Taiwán, en situaciones de
+  Taipéi o con el tema de tu lección; te corrige con calma y al final te da un resumen. Necesita internet y un servidor
+  propio (pasos en `docs/servidor-tutor.md`). La voz del tutor es artificial y está marcada como tal.
 - **F. Repaso y progreso**: repetición espaciada, sesión diaria de 35 min, repaso de la noche, prueba de clase y progreso.
 
 Funciona **sin internet** después de abrirla la primera vez. **No usa voz sintética**: solo grabaciones de personas.

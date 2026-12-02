@@ -1,0 +1,33 @@
+# Publica el servidor del tutor (parte H) en Cloudflare Workers.
+# Necesita dos secretos del repositorio: CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID
+# (ver docs/servidor-tutor.md). Las claves de Claude NO pasan por GitHub.
+name: Publicar el servidor del tutor
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['worker/**', 'wrangler.toml', '.github/workflows/worker.yml']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas del servidor
+        run: npx vitest run tests/worker.test.ts
+      - name: Publicar en Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Todavía no hay secretos de Cloudflare: no se publica el servidor (ver docs/servidor-tutor.md)."
+            exit 0
+          fi
+          npx wrangler deploy

@@ -892,6 +892,45 @@ export function DictationView({ q, lib, onAnswered, onSkip }: ViewProps<Extract<
   );
 }
 
+// ---------------------------------------------------------------------------
+// Tarjeta de palabra (de las conversaciones): español → recordar el chino
+
+export function FlashView({ q, onAnswered }: ViewProps<Extract<Question, { kind: 'flash' }>>) {
+  const [shown, setShown] = useState(false);
+  const [done, setDone] = useState<boolean | null>(null);
+  const answer = (ok: boolean) => {
+    if (done !== null) return;
+    setDone(ok);
+    onAnswered({ kind: q.kind, key: q.key, correct: ok, tagResults: [['flash', ok], [`kind:${q.kind}`, ok]], expected: q.item.h, given: ok ? 'lo sabía' : 'no lo sabía' });
+  };
+  return (
+    <div>
+      <p className="muted">¿Cómo se dice en chino? Piénsalo y luego toca "Ver".</p>
+      <div className="card" style={{ textAlign: 'center', fontSize: '1.4rem' }}>
+        {q.item.es}
+      </div>
+      {!shown ? (
+        <button className="btn primary block" onClick={() => setShown(true)}>
+          Ver
+        </button>
+      ) : (
+        <>
+          <ItemCard item={q.item} hideMeaning />
+          <p className="small muted">Sin audio humano: esta palabra salió en una conversación con el tutor.</p>
+          <div className="choices">
+            <button className={`choice ${done === true ? 'good' : ''}`} onClick={() => answer(true)}>
+              Lo sabía
+            </button>
+            <button className={`choice ${done === false ? 'badc' : ''}`} onClick={() => answer(false)}>
+              No lo sabía
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function QuestionView(props: ViewProps) {
   const { q } = props;
   switch (q.kind) {
@@ -917,5 +956,7 @@ export function QuestionView(props: ViewProps) {
       return <RuleZhuyinView {...(props as ViewProps<typeof q>)} />;
     case 'dictation':
       return <DictationView {...(props as ViewProps<typeof q>)} />;
+    case 'flash':
+      return <FlashView {...(props as ViewProps<typeof q>)} />;
   }
 }
