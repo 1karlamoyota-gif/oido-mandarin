@@ -32,7 +32,8 @@ export async function exportBackup(includeAudio: boolean): Promise<Blob> {
   const d = await db();
   const kvKeys = await d.getAllKeys('kv');
   const kv: [string, unknown][] = [];
-  for (const k of kvKeys) kv.push([String(k), await d.get('kv', k)]);
+  // 'offlineReady' es de cada aparato: no se copia a otro
+  for (const k of kvKeys) if (k !== 'offlineReady') kv.push([String(k), await d.get('kv', k)]);
   const file: BackupFile = {
     app: 'oido-mandarin',
     version: 1,
@@ -60,11 +61,13 @@ export async function importBackup(text: string): Promise<{ cards: number; audio
   const d = await db();
   const tx = d.transaction(['cards', 'kv', 'attempts', 'userItems', 'userAudio'], 'readwrite');
   await tx.objectStore('cards').clear();
+  const offline = await tx.objectStore('kv').get('offlineReady');
   await tx.objectStore('kv').clear();
+  if (offline !== undefined) await tx.objectStore('kv').put(offline, 'offlineReady');
   await tx.objectStore('attempts').clear();
   await tx.objectStore('userItems').clear();
   for (const c of file.cards) await tx.objectStore('cards').put(c as never);
-  for (const [k, v] of file.kv) await tx.objectStore('kv').put(v, k);
+  for (const [k, v] of file.kv) if (k !== 'offlineReady') await tx.objectStore('kv').put(v, k);
   for (const a of file.attempts) await tx.objectStore('attempts').put(a as never);
   for (const u of file.userItems) await tx.objectStore('userItems').put(u as never);
   let audio = 0;

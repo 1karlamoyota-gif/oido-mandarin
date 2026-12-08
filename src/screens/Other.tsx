@@ -142,7 +142,11 @@ export function SettingsScreen() {
       ))}
 
       <h2>Copia de seguridad</h2>
-      <p className="small">Tu progreso se guarda solo en este dispositivo. Exporta una copia de vez en cuando (por ejemplo, a Google Drive).</p>
+      <p className="small">
+        Tu progreso se guarda solo en este dispositivo. Exporta una copia de vez en cuando (por ejemplo, a Google Drive).
+        También sirve para pasar todo de la laptop al celular: exporta en la laptop e importa en el celular. La copia
+        incluye la dirección y el código de tu servidor del tutor: no la compartas.
+      </p>
       <label className="check">
         <input type="checkbox" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} />
         Incluir mis audios (el archivo será más grande)

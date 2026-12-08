@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAppData } from './lib/appdata';
 import { stopAudio } from './lib/audio';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { DictationScreen, PairsScreen, PinyinScreen, TonesScreen } from './screens/Modules';
 import { ClassTestScreen, NightScreen, SessionScreen } from './screens/Session';
 import { ProgressScreen } from './screens/Progress';
@@ -56,7 +57,11 @@ export default function App() {
         )}
         <h1>{r.title}</h1>
       </header>
-      {error ? <div className="note">{error}</div> : lib ? <main key={route}>{r.el()}</main> : <p>Cargando…</p>}
+      {error ? <div className="note">{error}</div> : lib ? (
+        <main key={route}>
+          <ErrorBoundary>{r.el()}</ErrorBoundary>
+        </main>
+      ) : <p>Cargando…</p>}
     </div>
   );
 }
