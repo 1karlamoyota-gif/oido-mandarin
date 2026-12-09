@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Practice, type PracticeConfig } from '../components/Practice';
 import { useAppData } from '../lib/appdata';
 import { lessons, type Library } from '../lib/content';
@@ -9,6 +9,7 @@ import {
   chineseVoices,
   isTaiwanVoice,
   listenOnce,
+  onVoicesChanged,
   loadTutorSettings,
   requestSummary,
   saveTutorSettings,
@@ -87,7 +88,7 @@ export function ConversationScreen() {
       }
     });
     // Las voces del navegador se cargan con retraso
-    if (typeof speechSynthesis !== 'undefined') speechSynthesis.onvoiceschanged = () => setS((x) => (x ? { ...x } : x));
+    return onVoicesChanged(() => setS((x) => (x ? { ...x } : x)));
   }, []);
 
   useEffect(() => {
@@ -503,11 +504,15 @@ function TutorBubble({ d, s }: { d: TurnData; s: TutorSettings }) {
 function ServerSetup({ s, onSaved }: { s: TutorSettings; onSaved: (t: TutorSettings) => void }) {
   const [t, setT] = useState(s);
   const [msg, setMsg] = useState('');
-  const [, force] = useState(0);
-  const voices = useMemo(() => chineseVoices(), [msg, t.voiceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => chineseVoices());
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => force((x) => x + 1), 800);
-    return () => clearTimeout(id);
+    const off = onVoicesChanged(() => setVoices(chineseVoices()));
+    const id = setTimeout(() => setWaited(true), 5500);
+    return () => {
+      off();
+      clearTimeout(id);
+    };
   }, []);
   const hasTw = voices.some(isTaiwanVoice);
   return (
@@ -562,9 +567,9 @@ function ServerSetup({ s, onSaved }: { s: TutorSettings; onSaved: (t: TutorSetti
           </select>
         </label>
       ) : (
-        <p className="small muted">No encontré voces en chino en este navegador.</p>
+        <p className="small muted">{waited ? 'No encontré voces en chino en este navegador.' : 'Buscando las voces del celular…'}</p>
       )}
-      {!hasTw && (
+      {waited && !hasTw && (
         <div className="note small">
           No hay una voz de Taiwán (zh-TW) instalada. En Android: Ajustes → Texto a voz → Google → instalar "Chino (Taiwán)".
           En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Chino (Taiwán) → descarga una voz "mejorada".

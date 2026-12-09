@@ -59,3 +59,12 @@ describe('CSV de vocabulario', () => {
     expect(normalizePinyin('Xièxie')).toBe('xie4 xie5');
   });
 });
+
+import { isTaiwanVoice } from '../src/lib/tutor';
+describe('Voces de Taiwán', () => {
+  const v = (lang: string) => ({ lang }) as SpeechSynthesisVoice;
+  it('reconoce las formas de Android, iPhone y Windows', () => {
+    for (const l of ['zh-TW', 'zh_TW', 'cmn-TW', 'cmn-Hant-TW', 'zh-Hant-TW']) expect(isTaiwanVoice(v(l)), l).toBe(true);
+    for (const l of ['zh-CN', 'cmn-Hans-CN', 'zh-HK', 'yue-HK', 'en-US']) expect(isTaiwanVoice(v(l)), l).toBe(false);
+  });
+});

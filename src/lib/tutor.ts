@@ -93,8 +93,22 @@ export function requestSummary(s: TutorSettings, setup: Setup, messages: ApiMess
 // Voz del navegador. SOLO se usa en la conversación (nunca en los ejercicios).
 
 export function isTaiwanVoice(v: SpeechSynthesisVoice): boolean {
-  const l = v.lang.replace('_', '-').toLowerCase();
-  return l === 'zh-tw' || l.startsWith('cmn-hant') || l === 'zh-hant-tw';
+  // Android y otros sistemas usan formas distintas: zh-TW, zh_TW, cmn-TW, cmn-Hant-TW, zh-Hant-TW…
+  const l = v.lang.replace(/_/g, '-').toLowerCase();
+  return /^(zh|cmn)(-hant)?-tw$/.test(l) || l === 'cmn-hant';
+}
+
+/** Avisa cuando el navegador termina de cargar sus voces (en Android tarda unos segundos). */
+export function onVoicesChanged(cb: () => void): () => void {
+  if (typeof speechSynthesis === 'undefined') return () => undefined;
+  speechSynthesis.addEventListener?.('voiceschanged', cb);
+  const timers = [300, 1000, 2500, 5000].map((ms) => setTimeout(cb, ms));
+  // En algunos Android la lista solo se llena después de pedirla una vez.
+  speechSynthesis.getVoices();
+  return () => {
+    speechSynthesis.removeEventListener?.('voiceschanged', cb);
+    timers.forEach(clearTimeout);
+  };
 }
 
 export function chineseVoices(): SpeechSynthesisVoice[] {
