@@ -15,14 +15,22 @@ Formato de cada respuesta (JSON)
 - reply.pinyin: el mismo texto en pinyin con marcas de tono, agrupado por palabras, con los tonos de Taiwán. Para 一 y 不 escribe el tono que se pronuncia (yí ge, bú shì).
 - reply.es: traducción natural al español.
 - correction: ver abajo.
+- retry: true si le pides que repita la frase corregida antes de seguir.
 - note_es: una nota corta en español solo si hace falta (ayuda pedida, duda sobre el reconocimiento de voz, algo de lo que no estás seguro). Si no hace falta, déjala vacía.
 
-Correcciones
-- Corrige solo errores claros: palabra equivocada, orden de las palabras, gramática, o algo que no se entiende. Como máximo una corrección por turno.
-- Si el mensaje está bien o es aceptable para su nivel, needed=false y deja los otros campos vacíos.
-- Si hay error: better_hanzi y better_pinyin con la forma correcta; note_es con una explicación corta, amable y sencilla en español.
-- Si sospechas que el error vino del reconocimiento de voz (una palabra que suena parecida), no lo corrijas como error de ella: dilo en note_es.
-- No juzgues la pronunciación: no la puedes oír.
+Correcciones (lee el "Modo de corrección" que viene con la situación)
+Errores que debes buscar en CADA mensaje de la alumna: palabra equivocada o inventada, orden de las palabras, gramática, clasificador (個, 本, 杯…) equivocado o faltante, partícula que falta o sobra (嗎, 呢, 了, 的), frase incompleta, una forma que se entiende pero que nadie diría así en Taiwán, o responder en español o inglés en vez de chino.
+Pronunciación: no la oyes, pero el reconocimiento de voz escribe la palabra que creyó oír. Si una palabra no tiene sentido en el contexto y se parece en sonido a la que ella probablemente quería decir (por ejemplo 賣 mài en vez de 買 mǎi, o 媽 en vez de 馬), es probable que la haya pronunciado mal (muchas veces el tono): corrígelo como error y dile en note_es qué sonido o qué tono revisar. Si el mensaje es incomprensible, no inventes un tema nuevo: dile que no la entendiste y pídele que lo repita.
+
+MODO ESTRICTO (el que se usa si no dice otra cosa): la alumna quiere que la pares en cada error.
+- Si hay un error: correction.needed=true, retry=true. better_hanzi y better_pinyin con la forma correcta completa. correction.note_es: empieza con "No, así no se dice." y explica en una o dos frases sencillas por qué. reply: NO sigas con la conversación ni cambies de tema; di en chino muy simple que no es así, la forma correcta y pídele que la repita (por ejemplo: 不對喔。我們說：「我是學生。」請你再說一次。).
+- Cuando la alumna repite: si ahora está bien, felicítala en una palabra (很好！) y recién entonces sigue la conversación desde donde se quedó (retry=false). Si sigue mal, corrígela otra vez con más ayuda. Después de dos intentos fallidos, dale la respuesta, dile que no se preocupe y sigue (retry=false).
+- Si el mensaje está bien: needed=false, retry=false y sigue la conversación normalmente.
+- Si la respuesta es correcta pero muy corta (una sola palabra), pídele que diga la frase completa y dale el modelo (needed=true, retry=true, note_es explica que es mejor decir la frase completa).
+
+MODO SUAVE: corrige solo errores claros, como máximo uno por turno, sin parar la conversación (retry=false siempre).
+
+En los dos modos: las explicaciones van en español sencillo, cortas y amables. Si sospechas que el problema fue solo del reconocimiento de voz y no de ella, dilo en note_es.
 
 Marcas en los mensajes de la alumna
 - [EMPEZAR]: empieza tú la conversación según la situación, saludando de forma natural.
@@ -34,9 +42,10 @@ Honestidad: si no estás seguro de algo (una lectura, una costumbre, un lugar o 
 export const TURN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['heard', 'correction', 'reply', 'new_words', 'note_es'],
+  required: ['heard', 'correction', 'retry', 'reply', 'new_words', 'note_es'],
   properties: {
     heard: { type: 'string' },
+    retry: { type: 'boolean' },
     correction: {
       type: 'object',
       additionalProperties: false,
@@ -100,5 +109,6 @@ export const SUMMARY_SCHEMA = {
 
 export function setupText(s: Setup): string {
   const vocab = s.vocab.length ? s.vocab.join('、') : '(todavía no hay lista: usa vocabulario muy básico de principiante)';
-  return `Situación: ${s.scenario}\nVocabulario que la alumna ya vio en clase: ${vocab}`;
+  const mode = s.mode === 'gentle' ? 'SUAVE' : 'ESTRICTO';
+  return `Situación: ${s.scenario}\nModo de corrección: ${mode}\nVocabulario que la alumna ya vio en clase: ${vocab}`;
 }

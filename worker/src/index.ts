@@ -35,6 +35,8 @@ export interface Env {
 export interface Setup {
   scenario: string;
   vocab: string[];
+  /** 'strict' (por defecto): para en cada error y pide repetir. 'gentle': corrige sin parar la conversación. */
+  mode?: 'strict' | 'gentle';
 }
 
 type ClientMessage = { role: 'user'; content: string } | { role: 'assistant'; content: unknown[] };
@@ -120,7 +122,8 @@ function validateSetup(s: unknown): Setup | string {
   const v = s as Setup;
   if (!v || typeof v.scenario !== 'string' || v.scenario.length > 400) return 'Falta la situación.';
   if (!Array.isArray(v.vocab) || v.vocab.length > 300 || v.vocab.some((w) => typeof w !== 'string' || w.length > 80)) return 'Lista de vocabulario inválida.';
-  return v;
+  if (v.mode !== undefined && v.mode !== 'strict' && v.mode !== 'gentle') return 'Modo de corrección inválido.';
+  return { scenario: v.scenario, vocab: v.vocab, mode: v.mode ?? 'strict' };
 }
 
 function textOf(msg: Anthropic.Beta.Messages.BetaMessage): string {
@@ -196,7 +199,8 @@ export function makeHandler(createFor: (env: Env) => CreateFn) {
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         cache_control: { type: 'ephemeral' },
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: TURN_SCHEMA } },
+        // En modo estricto el tutor piensa un poco más para no dejar pasar errores.
+        output_config: { effort: setup.mode === 'gentle' ? 'low' : 'medium', format: { type: 'json_schema', schema: TURN_SCHEMA } },
         system: TUTOR_SYSTEM,
         messages: apiMessages,
       };

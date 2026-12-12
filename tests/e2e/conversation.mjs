@@ -48,10 +48,15 @@ const server = http.createServer(async (req, res) => {
   let data;
   if (last === '[EMPEZAR]') data = turn({ hanzi: '你好！你叫什麼名字？', pinyin: 'nǐ hǎo! nǐ jiào shénme míngzi?', es: '¡Hola! ¿Cómo te llamas?' });
   else if (last.includes('[AYUDA]')) data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是墨西哥人。' });
+  else if (last === '我是墨西哥人')
+    data = turn(
+      { hanzi: '很好！墨西哥很遠！', pinyin: 'hěn hǎo! Mòxīgē hěn yuǎn!', es: '¡Muy bien! ¡México está lejos!' },
+      { heard: last, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
+    );
   else if (last.includes('墨西哥'))
     data = turn(
-      { hanzi: '墨西哥很遠！', pinyin: 'Mòxīgē hěn yuǎn!', es: '¡México está lejos!' },
-      { heard: last, correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Agrega 人 al final.' }, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
+      { hanzi: '不對喔。我們說：「我是墨西哥人。」請你再說一次。', pinyin: 'bú duì o. wǒmen shuō: wǒ shì Mòxīgē rén. qǐng nǐ zài shuō yí cì.', es: 'No es así. Decimos: «Soy mexicana». Dilo otra vez, por favor.' },
+      { heard: last, retry: true, correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'No, así no se dice. Agrega 人 al final.' } },
     );
   else data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { heard: last });
   send({ ok: true, data, assistant_content: [{ type: 'text', text: JSON.stringify(data) }], cost_usd: 0.001, spent: { day: 0.01, month: 0.2 } });
@@ -85,9 +90,17 @@ check(await page.getByText('¡Hola! ¿Cómo te llamas?').isVisible(), 'al tocar 
 for (const b of ['請再說一次', '慢一點', 'Ayuda en español']) check(await page.getByText(b).first().isVisible(), `botón ${b}`);
 await page.getByLabel('Tu respuesta').fill('我是墨西哥');
 await page.getByText('Enviar').click();
-await page.getByText('墨西哥很遠！').waitFor();
-check(await page.getByText('Mejor:').isVisible(), 'muestra la corrección');
-check(await page.getByText('Agrega 人 al final.').isVisible(), 'explica la corrección en español');
+await page.getByText('✋ Así no se dice').waitFor();
+check(true, 'modo estricto: para y dice "Así no se dice"');
+check(await page.getByText('No, así no se dice. Agrega 人 al final.').isVisible(), 'explica la corrección en español');
+check(await page.getByText('🔁 Repite:').isVisible(), 'pide repetir la frase correcta');
+check(await page.getByText('Escuchar cómo se dice').first().isVisible(), 'botón para escuchar la forma correcta');
+const sentMode = received.find((r) => r.path === '/chat')?.j.setup.mode;
+check(sentMode === 'strict', 'el modo estricto viene activado por defecto');
+await page.getByLabel('Tu respuesta').fill('我是墨西哥人');
+await page.getByText('Enviar').click();
+await page.getByText('很好！墨西哥很遠！').waitFor();
+check(!(await page.getByText('🔁 Repite:').isVisible()), 'al repetir bien, sigue la conversación');
 await page.getByText('🆘 Ayuda en español').click();
 await page.getByText(/Te pregunto de qué país eres/).waitFor();
 check(true, 'la ayuda en español funciona');

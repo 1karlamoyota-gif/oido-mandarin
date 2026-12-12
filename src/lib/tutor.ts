@@ -12,9 +12,11 @@ export interface TutorSettings {
   voiceOn: boolean;
   voiceName: string; // nombre de la voz del navegador elegida ('' = automática)
   rate: number;
+  /** true: el tutor te para en cada error y te pide repetir. */
+  strict: boolean;
 }
 
-export const DEFAULT_TUTOR: TutorSettings = { url: '', code: '', voiceOn: true, voiceName: '', rate: 0.9 };
+export const DEFAULT_TUTOR: TutorSettings = { url: '', code: '', voiceOn: true, voiceName: '', rate: 0.9, strict: true };
 
 export async function loadTutorSettings(): Promise<TutorSettings> {
   return { ...DEFAULT_TUTOR, ...(await kvGet<Partial<TutorSettings>>('tutor', {})) };
@@ -27,6 +29,8 @@ export async function saveTutorSettings(s: TutorSettings): Promise<void> {
 export interface TurnData {
   heard: string;
   correction: { needed: boolean; better_hanzi: string; better_pinyin: string; note_es: string };
+  /** true: el tutor pide que repitas la frase corregida antes de seguir */
+  retry?: boolean;
   reply: { hanzi: string; pinyin: string; es: string };
   new_words: { hanzi: string; pinyin: string; es: string }[];
   note_es: string;
@@ -43,6 +47,7 @@ export type ApiMessage = { role: 'user'; content: string } | { role: 'assistant'
 export interface Setup {
   scenario: string;
   vocab: string[];
+  mode?: 'strict' | 'gentle';
 }
 
 interface ApiOk<T> {

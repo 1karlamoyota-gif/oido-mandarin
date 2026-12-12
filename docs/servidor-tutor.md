@@ -45,7 +45,7 @@ GitHub: solo en Cloudflare.
    pausa y la app te lo dice.
 3. **Límite de cada conversación**: 30 turnos y respuestas cortas.
 
-Costo esperado con Claude Sonnet 5.5: unos 4,5 USD al mes con una conversación de 10 minutos al día.
+Costo esperado con Claude Sonnet 5.5, con una conversación de 10 minutos al día: unos 6 USD al mes en corrección estricta (la que viene activada) o unos 4,5 USD en corrección suave.
 
 ## Privacidad
 - Tu voz la convierte en texto el navegador (Chrome → Google, Safari → Apple).

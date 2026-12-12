@@ -11,6 +11,7 @@ function memKV(): KV & { data: Map<string, string> } {
 const turn = {
   heard: '我叫安娜',
   correction: { needed: false, better_hanzi: '', better_pinyin: '', note_es: '' },
+  retry: false,
   reply: { hanzi: '你好，安娜！你是哪國人？', pinyin: 'nǐ hǎo, Ānnà! nǐ shì nǎ guó rén?', es: '¡Hola, Ana! ¿De qué país eres?' },
   new_words: [],
   note_es: '',
@@ -76,7 +77,9 @@ describe('Servidor del tutor', () => {
     expect(j.assistant_content).toHaveLength(1);
     expect(cap.params!.model).toBe('claude-sonnet-5-5');
     expect(cap.params!.output_config?.format?.type).toBe('json_schema');
-    expect(cap.params!.output_config?.effort).toBe('low');
+    // modo estricto por defecto: piensa un poco más para no dejar pasar errores
+    expect(cap.params!.output_config?.effort).toBe('medium');
+    expect(String(cap.params!.messages[0].content)).toContain('Modo de corrección: ESTRICTO');
     expect(cap.params!.fallbacks).toBe('default');
     expect(cap.params!.betas).toContain('server-side-fallback-2026-07-01');
     expect(cap.params!.cache_control).toEqual({ type: 'ephemeral' });
@@ -84,6 +87,26 @@ describe('Servidor del tutor', () => {
     expect(String(cap.params!.messages[0].content)).toContain('Presentarse');
     expect(String(cap.params!.system)).not.toContain('Presentarse');
     expect(j.cost_usd).toBeCloseTo((1000 * 2 + 200 * 10) / 1e6, 8);
+  });
+  it('modo suave: esfuerzo bajo y lo dice en la situación', async () => {
+    const cap: { params?: Parameters<CreateFn>[0] } = {};
+    const h = makeHandler(() => fakeCreate(cap));
+    await h(req('/chat', { setup: { ...setup, mode: 'gentle' }, messages: [{ role: 'user', content: 'hola' }] }), env());
+    expect(cap.params!.output_config?.effort).toBe('low');
+    expect(String(cap.params!.messages[0].content)).toContain('Modo de corrección: SUAVE');
+  });
+  it('rechaza un modo de corrección desconocido', async () => {
+    const h = makeHandler(() => fakeCreate({}));
+    const r = await h(req('/chat', { setup: { ...setup, mode: 'raro' }, messages: [{ role: 'user', content: 'hola' }] }), env());
+    expect(r.status).toBe(400);
+  });
+  it('el formato de respuesta incluye "retry" (pedir que repita)', async () => {
+    const cap: { params?: Parameters<CreateFn>[0] } = {};
+    const h = makeHandler(() => fakeCreate(cap));
+    await h(req('/chat', { setup, messages: [{ role: 'user', content: 'hola' }] }), env());
+    const schema = cap.params!.output_config!.format!.schema as { required: string[] };
+    expect(schema.required).toContain('retry');
+    expect(String(cap.params!.system)).toContain('MODO ESTRICTO');
   });
   it('no deja que el celular elija el modelo ni otros parámetros', async () => {
     const cap: { params?: Parameters<CreateFn>[0] } = {};

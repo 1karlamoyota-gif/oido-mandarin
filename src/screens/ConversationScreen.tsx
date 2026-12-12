@@ -131,7 +131,7 @@ export function ConversationScreen() {
 
   async function start(sc: (typeof SCENARIOS)[number] | { id: string; label: string; zh: string; text: string }, lesson?: string) {
     if (!lib) return;
-    const st: Setup = { scenario: `${sc.text} (${sc.zh})`, vocab: vocabFor(lib, seen, lesson) };
+    const st: Setup = { scenario: `${sc.text} (${sc.zh})`, vocab: vocabFor(lib, seen, lesson), mode: s?.strict === false ? 'gentle' : 'strict' };
     setSetup(st);
     setScenarioLabel(sc.label);
     setApi([]);
@@ -380,13 +380,7 @@ export function ConversationScreen() {
                 return (
                   <>
                     {next.heard && next.heard !== t.text && <div className="small muted">Entendí: {next.heard}</div>}
-                    {next.correction.needed && (
-                      <div className="note">
-                        ✏️ Mejor: <span lang="zh-Hant-TW" style={{ fontSize: '1.3rem' }}>{next.correction.better_hanzi}</span>{' '}
-                        <span>{next.correction.better_pinyin}</span>
-                        <div>{next.correction.note_es}</div>
-                      </div>
-                    )}
+                    {next.correction.needed && <CorrectionCard c={next.correction} strict={Boolean(next.retry)} s={s} />}
                   </>
                 );
               })()}
@@ -419,9 +413,17 @@ export function ConversationScreen() {
       )}
       {userTurns < MAX_TURNS ? (
         <>
+          {lastTutor?.retry && lastTutor.correction.better_hanzi && (
+            <div className="note" style={{ marginTop: 10, textAlign: 'center' }}>
+              🔁 Repite:{' '}
+              <span lang="zh-Hant-TW" style={{ fontSize: '1.5rem' }}>
+                {lastTutor.correction.better_hanzi}
+              </span>
+            </div>
+          )}
           {speechRecognitionAvailable() ? (
             <button className={`btn block ${listening ? 'primary' : ''}`} style={{ marginTop: 10, minHeight: 72 }} disabled={busy} onClick={() => void mic()}>
-              {listening ? `⏹ Escuchando… ${partial}` : '🎙️ Hablar'}
+              {listening ? `⏹ Escuchando… ${partial}` : lastTutor?.retry ? '🎙️ Repetir la frase' : '🎙️ Hablar'}
             </button>
           ) : (
             <p className="small muted">Este navegador no tiene reconocimiento de voz: escribe tu respuesta.</p>
@@ -461,6 +463,23 @@ export function ConversationScreen() {
         ✅ Terminar y ver resumen
       </button>
       {spentInfo && <p className="small muted">Gastado hoy: US$ {spentInfo.day.toFixed(2)} · este mes: US$ {spentInfo.month.toFixed(2)}</p>}
+    </div>
+  );
+}
+
+function CorrectionCard({ c, strict, s }: { c: TurnData['correction']; strict: boolean; s: TutorSettings }) {
+  return (
+    <div className="feedback bad" style={{ marginTop: 8 }} role="alert">
+      <h3>{strict ? '✋ Así no se dice' : '✏️ Mejor así'}</h3>
+      <div lang="zh-Hant-TW" className="hanzi" style={{ fontSize: 'clamp(30px, 8vw, 44px)' }}>
+        {c.better_hanzi}
+      </div>
+      <div className="pinyin">{c.better_pinyin}</div>
+      {c.note_es && <p className="small">{c.note_es}</p>}
+      <button className="btn small" onClick={() => void speak(c.better_hanzi, { ...s, voiceOn: true }, Math.min(s.rate, 0.75))}>
+        🔊 Escuchar cómo se dice
+      </button>
+      {strict && <p className="small muted">Ahora repítelo con 🎙️ (o escríbelo).</p>}
     </div>
   );
 }
@@ -547,6 +566,22 @@ function ServerSetup({ s, onSaved }: { s: TutorSettings; onSaved: (t: TutorSetti
         </button>
       </div>
       {msg && <div className="note">{msg}</div>}
+
+      <h2>Corrección</h2>
+      <label className="check">
+        <input type="checkbox" checked={t.strict} onChange={(e) => setT({ ...t, strict: e.target.checked })} />
+        Corrección estricta (recomendada)
+      </label>
+      <p className="small muted">
+        {t.strict
+          ? 'El tutor te para en cada error, te dice cómo se dice bien y te pide repetirlo antes de seguir. Cuesta un poco más (unos 6 USD al mes).'
+          : 'El tutor corrige solo los errores claros y sigue la conversación sin parar (unos 4,5 USD al mes).'}
+      </p>
+      <p className="small muted">
+        Importante: el tutor no oye tu voz, lee lo que escribe el reconocimiento de voz del celular. Si una palabra no
+        tiene sentido (por ejemplo, por un tono equivocado), te avisará; pero algunos errores de pronunciación no se
+        notan en el texto.
+      </p>
 
       <h2>Voz del tutor</h2>
       <p className="small">🤖 Es una <b>voz artificial</b> de tu celular. Puedes apagarla y conversar solo con texto.</p>
