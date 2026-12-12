@@ -103,7 +103,9 @@ export function ToneSylView({ q, lib, onAnswered }: ViewProps<Extract<Question, 
     return null;
   }, [chosen, correct, e.syl]);
   useEffect(() => {
-    preload(['ma', 'yi'].flatMap((r) => [1, 2, 3, 4].map((t) => `cw/${r}${t}.mp3`)));
+    // Se preparan después, para no trabar el celular mientras suena la pregunta.
+    const id = setTimeout(() => preload(['ma', 'yi'].flatMap((r) => [1, 2, 3, 4].map((t) => `cw/${r}${t}.mp3`))), 2500);
+    return () => clearTimeout(id);
   }, []);
 
   return (

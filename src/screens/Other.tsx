@@ -125,6 +125,20 @@ export function SettingsScreen() {
         Reproducir el audio automáticamente
       </label>
 
+      <h2>Audio</h2>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.audioMode === 'media'}
+          onChange={(e) => update({ audioMode: e.target.checked ? 'media' : 'webaudio' })}
+        />
+        Modo de audio alternativo
+      </label>
+      <p className="small muted">
+        Si en tu celular los audios se cortan o suenan con chasquidos, prueba activarlo. Usa el reproductor normal del
+        navegador (el volumen no se iguala entre grabaciones).
+      </p>
+
       <h2>Sesión diaria (minutos)</h2>
       {(
         [

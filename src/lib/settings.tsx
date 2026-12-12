@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { kvGet, kvSet } from './db';
+import { setAudioMode, type AudioMode } from './audio';
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark';
   toneColors: boolean;
   showZhuyin: boolean;
   autoplay: boolean;
+  audioMode: AudioMode;
   minutes: { tones: number; pairs: number; rules: number; dictation: number; night: number };
 }
 
@@ -14,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   toneColors: true,
   showZhuyin: false,
   autoplay: true,
+  audioMode: 'webaudio',
   minutes: { tones: 10, pairs: 10, rules: 5, dictation: 10, night: 5 },
 };
 
@@ -37,6 +40,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     else root.dataset.theme = settings.theme;
     root.classList.toggle('no-tone-colors', !settings.toneColors);
   }, [settings.theme, settings.toneColors]);
+  useEffect(() => setAudioMode(settings.audioMode), [settings.audioMode]);
   const update = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };

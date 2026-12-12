@@ -10,6 +10,23 @@ let ctx: AudioContext | null = null;
 const buffers = new Map<string, Promise<AudioBuffer>>();
 let current: { src: AudioBufferSourceNode; gain: GainNode }[] = [];
 
+/**
+ * 'webaudio' (normal): volumen parejo y secuencias exactas.
+ * 'media' (alternativo): usa el reproductor normal del navegador; en algunos
+ * celulares suena más estable.
+ */
+export type AudioMode = 'webaudio' | 'media';
+let mode: AudioMode = 'webaudio';
+let mediaEl: HTMLAudioElement | null = null;
+let mediaToken = 0;
+const objectUrls = new Map<string, string>();
+
+export function setAudioMode(m: AudioMode): void {
+  if (m === mode) return;
+  stopAudio();
+  mode = m;
+}
+
 function getCtx(): AudioContext {
   if (!ctx) {
     // En iPhone: que el audio suene aunque el teléfono esté en modo silencio.
@@ -20,15 +37,82 @@ function getCtx(): AudioContext {
       /* no disponible */
     }
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx = new AC();
+    // 'playback' = búfer más grande: un poco más de retraso, pero sin cortes ni chasquidos en celulares.
+    try {
+      ctx = new AC({ latencyHint: 'playback' });
+    } catch {
+      ctx = new AC();
+    }
   }
   return ctx;
 }
 
 /** Llamar dentro de un toque/clic para "desbloquear" el audio en el celular. */
 export function unlockAudio(): void {
+  if (mode === 'media') {
+    // En el celular, el reproductor tiene que "empezar" dentro de un toque:
+    // se toca un silencio cortito para desbloquearlo.
+    if (!mediaEl) {
+      mediaEl = new Audio();
+      mediaEl.preload = 'auto';
+      mediaEl.src = silentWavUrl();
+      mediaEl.play().then(() => mediaEl?.pause()).catch(() => undefined);
+    }
+    return;
+  }
   const c = getCtx();
   if (c.state === 'suspended') void c.resume();
+}
+
+let silentUrl = '';
+function silentWavUrl(): string {
+  if (silentUrl) return silentUrl;
+  const n = 800; // 0,05 s a 16 kHz
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const w = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF');
+  v.setUint32(4, 36 + n * 2, true);
+  w(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true);
+  v.setUint32(28, 32000, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  w(36, 'data');
+  v.setUint32(40, n * 2, true);
+  silentUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  return silentUrl;
+}
+
+async function mediaUrl(src: AudioSrc): Promise<string> {
+  if (!src.startsWith('user:')) return BASE + 'audio/' + src;
+  let u = objectUrls.get(src);
+  if (!u) {
+    const rec = await (await db()).get('userAudio', src.slice(5));
+    if (!rec) throw new Error('No encuentro ese audio.');
+    u = URL.createObjectURL(rec.blob);
+    objectUrls.set(src, u);
+  }
+  return u;
+}
+
+async function playMedia(srcs: AudioSrc[], gapMs: number): Promise<void> {
+  const token = ++mediaToken;
+  if (!mediaEl) mediaEl = new Audio();
+  const el = mediaEl;
+  for (let i = 0; i < srcs.length; i++) {
+    if (token !== mediaToken) return;
+    el.src = await mediaUrl(srcs[i]);
+    await new Promise<void>((resolve, reject) => {
+      el.onended = () => resolve();
+      el.onerror = () => reject(new Error('No se pudo reproducir el audio.'));
+      el.play().catch(reject);
+    });
+    if (i < srcs.length - 1) await new Promise((r) => setTimeout(r, gapMs));
+  }
 }
 
 /** Referencia de audio: archivo del proyecto ("cw/ma1.mp3") o del usuario ("user:<id>"). */
@@ -60,6 +144,11 @@ export function loadBuffer(src: AudioSrc): Promise<AudioBuffer> {
 }
 
 export function stopAudio(): void {
+  mediaToken++;
+  if (mediaEl) {
+    mediaEl.pause();
+    mediaEl.onended?.(new Event('ended'));
+  }
   const c = ctx;
   for (const n of current) {
     try {
@@ -119,6 +208,10 @@ export function levelGain(b: AudioBuffer): number {
  * Devuelve una promesa que termina cuando acaba el último.
  */
 export async function playSequence(srcs: AudioSrc[], gapMs = 600): Promise<void> {
+  if (mode === 'media') {
+    stopAudio();
+    return playMedia(srcs, gapMs);
+  }
   const bufs = await Promise.all(srcs.map(loadBuffer));
   return playBuffers(bufs, gapMs);
 }
@@ -164,5 +257,6 @@ export function play(src: AudioSrc): Promise<void> {
 
 /** Precarga sin reproducir (para que el siguiente ejercicio suene al instante). */
 export function preload(srcs: AudioSrc[]): void {
+  if (mode === 'media') return; // el navegador ya guarda los archivos
   for (const s of srcs) void loadBuffer(s).catch(() => undefined);
 }
