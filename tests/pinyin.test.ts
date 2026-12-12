@@ -303,3 +303,14 @@ describe('D. Mensajes de la final', () => {
     expect(g.syllables[0].notes.join(' ')).toContain('era ui (forma completa: uei)');
   });
 });
+
+describe('Grabaciones usadas en los ejercicios', () => {
+  it('no hay sílabas sueltas con tono neutro ni grabaciones cortadas', async () => {
+    const { CW_SYLLABLES, CUT_CW_FILES } = await import('../src/lib/content');
+    expect(CW_SYLLABLES.length).toBeGreaterThan(1500);
+    for (const x of CW_SYLLABLES) {
+      expect(x.syl.tone, x.name).not.toBe(5);
+      expect(CUT_CW_FILES.has(x.name), x.name).toBe(false);
+    }
+  });
+});

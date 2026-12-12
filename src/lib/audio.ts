@@ -8,7 +8,7 @@ import { BASE } from './util';
  */
 let ctx: AudioContext | null = null;
 const buffers = new Map<string, Promise<AudioBuffer>>();
-let current: AudioBufferSourceNode[] = [];
+let current: { src: AudioBufferSourceNode; gain: GainNode }[] = [];
 
 function getCtx(): AudioContext {
   if (!ctx) {
@@ -60,14 +60,58 @@ export function loadBuffer(src: AudioSrc): Promise<AudioBuffer> {
 }
 
 export function stopAudio(): void {
-  for (const s of current) {
+  const c = ctx;
+  for (const n of current) {
     try {
-      s.stop();
+      if (c) {
+        // Bajar el volumen en 15 ms antes de parar: así no suena un "clic".
+        const t = c.currentTime;
+        n.gain.gain.cancelScheduledValues(t);
+        n.gain.gain.setValueAtTime(n.gain.gain.value, t);
+        n.gain.gain.linearRampToValueAtTime(0, t + 0.015);
+        n.src.stop(t + 0.02);
+      } else n.src.stop();
     } catch {
       /* ya terminó */
     }
   }
   current = [];
+}
+
+// ---------------------------------------------------------------------------
+// Volumen parejo: las grabaciones originales varían hasta 15 dB entre sí.
+// Se mide el nivel de la voz (sin contar el silencio) y se ajusta a un nivel
+// común, sin pasar del 89 % del máximo (para no saturar) ni subir más de 4 veces.
+const TARGET_RMS = Math.pow(10, -16 / 20);
+const MAX_PEAK = 0.89;
+const levelCache = new WeakMap<AudioBuffer, number>();
+
+export function levelGain(b: AudioBuffer): number {
+  const cached = levelCache.get(b);
+  if (cached !== undefined) return cached;
+  const x = b.getChannelData(0);
+  const w = Math.max(1, Math.round(b.sampleRate * 0.02));
+  const frames: number[] = [];
+  let peak = 0;
+  for (let i = 0; i + w <= x.length; i += w) {
+    let sum = 0;
+    for (let k = i; k < i + w; k++) {
+      const v = x[k];
+      sum += v * v;
+      const a = v < 0 ? -v : v;
+      if (a > peak) peak = a;
+    }
+    frames.push(sum / w);
+  }
+  const maxPow = Math.max(...frames, 0);
+  // solo las partes con voz: hasta 20 dB por debajo de la parte más fuerte
+  const voiced = frames.filter((p) => p >= maxPow / 100);
+  const rms = voiced.length ? Math.sqrt(voiced.reduce((a, p) => a + p, 0) / voiced.length) : 0;
+  let g = rms > 0 ? TARGET_RMS / rms : 1;
+  if (peak > 0) g = Math.min(g, MAX_PEAK / peak);
+  g = Math.max(0.25, Math.min(g, 4));
+  levelCache.set(b, g);
+  return g;
 }
 
 /**
@@ -88,21 +132,29 @@ export async function playBuffers(bufs: AudioBuffer[], gapMs = 600): Promise<voi
   stopAudio();
   const c = getCtx();
   if (c.state === 'suspended') await c.resume();
-  let t = c.currentTime + 0.05;
-  const nodes: AudioBufferSourceNode[] = [];
+  // Una pausa corta antes de empezar: da tiempo a que despierten los audífonos Bluetooth.
+  let t = c.currentTime + 0.12;
+  const nodes: { src: AudioBufferSourceNode; gain: GainNode }[] = [];
   for (const b of bufs) {
-    const n = c.createBufferSource();
-    n.buffer = b;
-    n.connect(c.destination);
-    n.start(t);
-    nodes.push(n);
+    const src = c.createBufferSource();
+    src.buffer = b;
+    const gain = c.createGain();
+    const g = levelGain(b);
+    const fade = Math.min(0.01, b.duration / 4);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(g, t + fade);
+    gain.gain.setValueAtTime(g, t + b.duration - fade);
+    gain.gain.linearRampToValueAtTime(0, t + b.duration);
+    src.connect(gain).connect(c.destination);
+    src.start(t);
+    nodes.push({ src, gain });
     t += b.duration + gapMs / 1000;
   }
   current = nodes;
   const last = nodes[nodes.length - 1];
   await new Promise<void>((resolve) => {
     if (!last) return resolve();
-    last.onended = () => resolve();
+    last.src.onended = () => resolve();
   });
 }
 

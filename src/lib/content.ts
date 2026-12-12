@@ -72,17 +72,6 @@ function parseSyls(p: string): Syl[] {
   return out;
 }
 
-export const BUILTIN_ITEMS: Item[] = (itemsJson as RawItem[]).map((r) => ({
-  id: r.id,
-  h: r.h,
-  p: r.p,
-  es: r.es,
-  g: r.g,
-  tw: r.tw,
-  audio: r.a.map((a) => ({ src: a.f, voice: a.v })),
-  syls: parseSyls(r.p),
-}));
-
 /**
  * Grabaciones que NO se usan para preguntar el tono, porque un análisis de la
  * curva de tono (scripts/check_tones.py) mostró que podrían no coincidir con su
@@ -90,10 +79,27 @@ export const BUILTIN_ITEMS: Item[] = (itemsJson as RawItem[]).map((r) => ({
  */
 export const DOUBTFUL_CW_BASES = new Set(['rua', 'lve', 'rui', 'weng', 'qun']);
 export const DOUBTFUL_ITEMS = new Set(['很:hen3', '想:xiang3', '冷:leng3', '肉:rou4', '晚:wan3', '外:wai4', '女:nv3', '右:you4']);
+/**
+ * Grabaciones que empiezan o terminan de golpe (sin silencio), probablemente cortadas.
+ * Se midió con un análisis de volumen al principio y al final de cada archivo. No se usan.
+ */
+export const CUT_CW_FILES = new Set(['cai2', 'fei1', 'fu2', 'ka2', 'kai2', 'pai2', 'pan2', 'qi2', 'qiu2', 'ta1', 'wei3']);
+export const CUT_YT_FILES = new Set(['yt/shi4.mp3', 'yt/jiu3.mp3', 'yt/shu1fu5.mp3']);
+
+export const BUILTIN_ITEMS: Item[] = (itemsJson as RawItem[]).map((r) => ({
+  id: r.id,
+  h: r.h,
+  p: r.p,
+  es: r.es,
+  g: r.g,
+  tw: r.tw,
+  audio: r.a.filter((a) => !CUT_YT_FILES.has(a.f)).map((a) => ({ src: a.f, voice: a.v })),
+  syls: parseSyls(r.p),
+}));
 
 /** Sílabas grabadas por Chen Wang: "ma1" → Syl */
 export const CW_SYLLABLES: { name: string; syl: Syl }[] = (syllablesJson as string[])
-  .filter((name) => !DOUBTFUL_CW_BASES.has(name.slice(0, -1)))
+  .filter((name) => !DOUBTFUL_CW_BASES.has(name.slice(0, -1)) && !CUT_CW_FILES.has(name) && !name.endsWith('5'))
   .map((name) => ({ name, syl: parseSyllable(name) }))
   .filter((x): x is { name: string; syl: Syl } => x.syl !== null);
 

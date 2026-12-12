@@ -213,6 +213,9 @@ def main():
         base = re.sub(r'[0-9]$', '', name)
         if base in RARE_SYLLABLES:
             continue
+        # Las sílabas sueltas con tono neutro (*5) son un juego incompleto y varias están cortadas.
+        if name.endswith('5'):
+            continue
         syllables.append(name)
         shutil.copyfile(os.path.join(syl_dir, fn), os.path.join(out_cw, name + '.mp3'))
     with open(os.path.join(out_cw, '_list.txt'), 'w', encoding='utf8') as f:
