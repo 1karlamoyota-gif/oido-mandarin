@@ -248,7 +248,9 @@ export function transcript(messages: ClientMessage[]): string {
   for (const m of messages) {
     if (m.role === 'user') {
       if (/^\[[^\]]+\]$/.test(m.content.trim())) continue; // marcas como [EMPEZAR]
-      lines.push('Alumna: ' + m.content.replace(/\[[^\]]+\]/g, '').trim());
+      const rep = m.content.match(/^\[REPITE: ([^\]]+)\]\s*(.*)$/);
+      if (rep) lines.push(`Alumna (repitiendo «${rep[1]}»): ${rep[2]}`);
+      else lines.push('Alumna: ' + m.content.replace(/\[[^\]]+\]/g, '').trim());
     } else {
       const text = (m.content as { type?: string; text?: string }[])
         .filter((b) => b?.type === 'text')

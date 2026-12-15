@@ -314,3 +314,29 @@ describe('Grabaciones usadas en los ejercicios', () => {
     }
   });
 });
+
+describe('Consejos de pronunciación', () => {
+  it('zh esperado, j oído: explica las dos lenguas y la i especial', async () => {
+    const { soundTips } = await import('../src/lib/articulation');
+    const t = soundTips(syl('zhi1'), syl('ji1'));
+    const txt = JSON.stringify(t);
+    expect(t[0].title).toContain('se dice "zh"');
+    expect(txt).toContain('se curva');
+    expect(txt).toContain('Labios estirados');
+  });
+  it('b esperado, p oído: consejo del soplo de aire', async () => {
+    const { soundTips } = await import('../src/lib/articulation');
+    expect(JSON.stringify(soundTips(syl('ba1'), syl('pa1')))).toContain('papel');
+  });
+  it('tono distinto: dibuja los tonos', async () => {
+    const { soundTips } = await import('../src/lib/articulation');
+    const t = soundTips(syl('mai3'), syl('mai4'));
+    expect(t).toHaveLength(1);
+    expect(t[0].showTones).toBe(true);
+    expect(t[0].title).toContain('tercer tono');
+  });
+  it('n / ng: consejo de la final', async () => {
+    const { soundTips } = await import('../src/lib/articulation');
+    expect(JSON.stringify(soundTips(syl('yin1'), syl('ying1')))).toContain('-ng');
+  });
+});

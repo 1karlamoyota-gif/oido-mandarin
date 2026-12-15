@@ -23,7 +23,11 @@ import {
   type TurnData,
   type TutorSettings,
 } from '../lib/tutor';
-import { toMarked } from '../lib/pinyin';
+import { parseSyllable, toMarked, toNumbered } from '../lib/pinyin';
+import { soundTips } from '../lib/articulation';
+import { cwAudio } from '../lib/content';
+import { playSequence } from '../lib/audio';
+import { ToneContour } from '../components/ToneContour';
 import { dayKey, uid } from '../lib/util';
 
 const SCENARIOS: { id: string; label: string; zh: string; text: string }[] = [
@@ -107,7 +111,11 @@ export function ConversationScreen() {
     if (!s || !setup || busy) return;
     setErr('');
     setBusy(true);
-    const nextApi: ApiMessage[] = [...api, { role: 'user', content }];
+    // Si el tutor pidió repetir una frase, se lo decimos: así compara con esa frase y no cambia de tema.
+    const pending = !marker && lastTutor?.retry && lastTutor.correction.better_hanzi ? lastTutor.correction.better_hanzi : '';
+    const apiText = pending ? `[REPITE: ${pending}] ${content}` : content;
+    if (pending && display === undefined) display = content;
+    const nextApi: ApiMessage[] = [...api, { role: 'user', content: apiText }];
     const nextChat: ChatTurn[] = [...chat, { role: 'user', text: display ?? content, marker }];
     setChat(nextChat);
     try {
@@ -379,8 +387,14 @@ export function ConversationScreen() {
                 if (!next) return null;
                 return (
                   <>
-                    {next.heard && next.heard !== t.text && <div className="small muted">Entendí: {next.heard}</div>}
+                    {(() => {
+                      const heard = (next.heard ?? '').replace(/\[[^\]]*\]\s*/g, '').trim();
+                      return heard && heard !== t.text?.trim() ? <div className="small muted">Entendí: {heard}</div> : null;
+                    })()}
                     {next.correction.needed && <CorrectionCard c={next.correction} strict={Boolean(next.retry)} s={s} />}
+                    {(next.pron ?? []).map((p, k) => (
+                      <PronCard key={k} p={p} />
+                    ))}
                   </>
                 );
               })()}
@@ -480,6 +494,55 @@ function CorrectionCard({ c, strict, s }: { c: TurnData['correction']; strict: b
         🔊 Escuchar cómo se dice
       </button>
       {strict && <p className="small muted">Ahora repítelo con 🎙️ (o escríbelo).</p>}
+    </div>
+  );
+}
+
+/** Una sílaba que sonó distinta: qué parte, cómo se dice y audios humanos para comparar. */
+function PronCard({ p }: { p: NonNullable<TurnData['pron']>[number] }) {
+  const exp = parseSyllable(p.expected.trim());
+  const heard = parseSyllable(p.heard.trim());
+  if (!exp) return null;
+  const tips = soundTips(exp, heard);
+  const expAudio = cwAudio(toNumbered(exp));
+  const heardAudio = heard ? cwAudio(toNumbered(heard)) : null;
+  return (
+    <div className="card" style={{ marginTop: 8, background: 'var(--surface)' }}>
+      <div style={{ fontSize: '1.2rem' }}>
+        🗣️ Sílaba <b className={`t${exp.tone}`}>{toMarked(exp)}</b>
+        {heard && (
+          <>
+            {' '}
+            · sonó <b>{toMarked(heard)}</b>
+          </>
+        )}
+      </div>
+      {tips.map((t, i) => (
+        <div key={i} style={{ marginTop: 6 }}>
+          <div className="small">
+            <b>{t.title}</b>
+          </div>
+          <ul className="small" style={{ margin: '4px 0', paddingLeft: 18 }}>
+            {t.lines.map((l, k) => (
+              <li key={k}>{l}</li>
+            ))}
+          </ul>
+          {t.showTones && <ToneContour tones={[exp.tone]} compare={heard ? [heard.tone] : undefined} width={220} height={110} />}
+        </div>
+      ))}
+      <div className="row" style={{ marginTop: 6 }}>
+        {expAudio && (
+          <button className="btn small" onClick={() => void playSequence([expAudio.src])}>
+            🔊 Así suena {toMarked(exp)}
+          </button>
+        )}
+        {heardAudio && heard && (
+          <button className="btn small" onClick={() => void playSequence([heardAudio.src])}>
+            🔊 Así suena {toMarked(heard)}
+          </button>
+        )}
+      </div>
+      {expAudio && <p className="small muted">Grabaciones de una persona (Chen Wang), no de la voz artificial.</p>}
     </div>
   );
 }

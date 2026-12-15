@@ -48,7 +48,17 @@ const server = http.createServer(async (req, res) => {
   let data;
   if (last === '[EMPEZAR]') data = turn({ hanzi: '你好！你叫什麼名字？', pinyin: 'nǐ hǎo! nǐ jiào shénme míngzi?', es: '¡Hola! ¿Cómo te llamas?' });
   else if (last.includes('[AYUDA]')) data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是墨西哥人。' });
-  else if (last === '我是墨西哥人')
+  else if (last.startsWith('[REPITE: ') && last !== '[REPITE: 我是墨西哥人] 我是墨西哥人')
+    data = turn(
+      { hanzi: '差一點！請你再說一次。', pinyin: 'chà yì diǎn! qǐng nǐ zài shuō yí cì.', es: '¡Casi! Dilo otra vez.' },
+      {
+        heard: last,
+        retry: true,
+        correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Casi. Revisa la sílaba shì.' },
+        pron: [{ expected: 'shì', heard: 'sì', part: 'inicial' }],
+      },
+    );
+  else if (last === '[REPITE: 我是墨西哥人] 我是墨西哥人')
     data = turn(
       { hanzi: '很好！墨西哥很遠！', pinyin: 'hěn hǎo! Mòxīgē hěn yuǎn!', es: '¡Muy bien! ¡México está lejos!' },
       { heard: last, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
@@ -97,6 +107,15 @@ check(await page.getByText('🔁 Repite:').isVisible(), 'pide repetir la frase c
 check(await page.getByText('Escuchar cómo se dice').first().isVisible(), 'botón para escuchar la forma correcta');
 const sentMode = received.find((r) => r.path === '/chat')?.j.setup.mode;
 check(sentMode === 'strict', 'el modo estricto viene activado por defecto');
+await page.getByLabel('Tu respuesta').fill('我四墨西哥人');
+await page.getByText('Enviar').click();
+await page.getByText('差一點！請你再說一次。').waitFor();
+const repSent = received.filter((r) => r.path === '/chat').at(-1).j.messages.at(-1).content;
+check(repSent === '[REPITE: 我是墨西哥人] 我四墨西哥人', 'le avisa al tutor que es una repetición (no un tema nuevo)');
+check(await page.getByText('Inicial: se dice "sh", sonó "s"').isVisible(), 'dice qué parte del sonido falló');
+check(await page.getByText(/se curva/).first().isVisible(), 'explica dónde va la lengua');
+check(await page.getByText('🔊 Así suena shì').isVisible(), 'deja escuchar la sílaba correcta (grabación humana)');
+check(await page.getByText('🔊 Así suena sì').isVisible(), 'deja escuchar la sílaba que sonó');
 await page.getByLabel('Tu respuesta').fill('我是墨西哥人');
 await page.getByText('Enviar').click();
 await page.getByText('很好！墨西哥很遠！').waitFor();

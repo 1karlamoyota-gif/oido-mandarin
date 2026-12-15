@@ -31,6 +31,8 @@ export interface TurnData {
   correction: { needed: boolean; better_hanzi: string; better_pinyin: string; note_es: string };
   /** true: el tutor pide que repitas la frase corregida antes de seguir */
   retry?: boolean;
+  /** sílabas que parecen mal pronunciadas: esperada, la que se oyó (pinyin con marca) y qué parte */
+  pron?: { expected: string; heard: string; part: 'inicial' | 'final' | 'tono' | 'varias' }[];
   reply: { hanzi: string; pinyin: string; es: string };
   new_words: { hanzi: string; pinyin: string; es: string }[];
   note_es: string;

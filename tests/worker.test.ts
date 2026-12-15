@@ -12,6 +12,7 @@ const turn = {
   heard: '我叫安娜',
   correction: { needed: false, better_hanzi: '', better_pinyin: '', note_es: '' },
   retry: false,
+  pron: [],
   reply: { hanzi: '你好，安娜！你是哪國人？', pinyin: 'nǐ hǎo, Ānnà! nǐ shì nǎ guó rén?', es: '¡Hola, Ana! ¿De qué país eres?' },
   new_words: [],
   note_es: '',
@@ -153,6 +154,18 @@ describe('Servidor del tutor', () => {
   });
   it('calcula el costo con el precio de Sonnet 5.5', () => {
     expect(costUsd('claude-sonnet-5-5', { input_tokens: 1e6, output_tokens: 1e6, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 0 } as never)).toBeCloseTo(12.1);
+  });
+  it('la transcripción marca las repeticiones', () => {
+    const t = transcript([{ role: 'user', content: '[REPITE: 我是學生] 我是學聲' }]);
+    expect(t).toBe('Alumna (repitiendo «我是學生»): 我是學聲');
+  });
+  it('el formato pide las sílabas mal pronunciadas (pron)', async () => {
+    const cap: { params?: Parameters<CreateFn>[0] } = {};
+    const h = makeHandler(() => fakeCreate(cap));
+    await h(req('/chat', { setup, messages: [{ role: 'user', content: '[REPITE: 我是學生] 我是學聲' }] }), env());
+    const schema = cap.params!.output_config!.format!.schema as { required: string[] };
+    expect(schema.required).toContain('pron');
+    expect(String(cap.params!.system)).toContain('[REPITE: frase]');
   });
   it('transcripción sin marcas', () => {
     const t = transcript([{ role: 'user', content: '[EMPEZAR]' }, { role: 'assistant', content: [] }, { role: 'user', content: '謝謝 [AYUDA]' }]);

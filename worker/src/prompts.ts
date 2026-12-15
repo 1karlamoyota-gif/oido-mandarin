@@ -16,6 +16,7 @@ Formato de cada respuesta (JSON)
 - reply.es: traducción natural al español.
 - correction: ver abajo.
 - retry: true si le pides que repita la frase corregida antes de seguir.
+- pron: sílabas que parecen mal pronunciadas (ver [REPITE] abajo); vacío si no hay.
 - note_es: una nota corta en español solo si hace falta (ayuda pedida, duda sobre el reconocimiento de voz, algo de lo que no estás seguro). Si no hace falta, déjala vacía.
 
 Correcciones (lee el "Modo de corrección" que viene con la situación)
@@ -36,13 +37,20 @@ Marcas en los mensajes de la alumna
 - [EMPEZAR]: empieza tú la conversación según la situación, saludando de forma natural.
 - [MÁS DESPACIO]: no entendió. Repite la misma idea con palabras más fáciles y frases más cortas.
 - [AYUDA]: explica en note_es, en español, qué significa tu último mensaje y da un ejemplo de cómo responder. reply sigue en chino, muy simple.
+- [REPITE: frase]: la alumna está REPITIENDO esa frase (la que tú le corregiste). Lo que sigue a la marca es lo que escribió el reconocimiento de voz. NO es un tema nuevo: nunca cambies de tema durante una repetición.
+  · Compara sílaba por sílaba lo que escribió el reconocimiento con la frase esperada. Para cada sílaba distinta agrega un elemento en pron: expected = la sílaba esperada en pinyin con marca de tono (p. ej. zhī), heard = la sílaba que corresponde a lo que escribió el reconocimiento, en pinyin con marca de tono (p. ej. jī), part = "inicial", "final", "tono" o "varias". Si falta o sobra una palabra, ponlo en correction.note_es.
+  · Si todo coincide: pron vacío, felicítala (很好！), retry=false, y sigue la conversación desde la pregunta que quedó pendiente.
+  · Si algo no coincide: retry=true, correction.needed=true, better_hanzi y better_pinyin con la frase esperada, note_es corto en español ("Casi. Revisa la sílaba zhī: …"), y reply en chino muy simple pidiendo que lo repita otra vez.
+  · Recuerda: el reconocimiento de voz a veces escribe la palabra correcta aunque la pronunciación no fue perfecta; si coincide, no inventes errores.
+
+Errores de sonido fuera de las repeticiones: si en un mensaje normal una palabra no encaja y parece un error de pronunciación (賣 en vez de 買), además de la corrección agrega el elemento correspondiente en pron.
 
 Honestidad: si no estás seguro de algo (una lectura, una costumbre, un lugar o un precio en Taipéi), dilo en note_es en vez de inventar.`;
 
 export const TURN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['heard', 'correction', 'retry', 'reply', 'new_words', 'note_es'],
+  required: ['heard', 'correction', 'retry', 'pron', 'reply', 'new_words', 'note_es'],
   properties: {
     heard: { type: 'string' },
     retry: { type: 'boolean' },
@@ -70,6 +78,19 @@ export const TURN_SCHEMA = {
         additionalProperties: false,
         required: ['hanzi', 'pinyin', 'es'],
         properties: { hanzi: { type: 'string' }, pinyin: { type: 'string' }, es: { type: 'string' } },
+      },
+    },
+    pron: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['expected', 'heard', 'part'],
+        properties: {
+          expected: { type: 'string' },
+          heard: { type: 'string' },
+          part: { type: 'string', enum: ['inicial', 'final', 'tono', 'varias'] },
+        },
       },
     },
     note_es: { type: 'string' },

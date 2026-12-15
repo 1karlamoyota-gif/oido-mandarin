@@ -6,7 +6,7 @@ import { useAppData } from '../lib/appdata';
 import { decodeBlob, loadBuffer, playBuffers, unlockAudio } from '../lib/audio';
 import { CW_SYLLABLES, type AudioRef, type Item, type Library } from '../lib/content';
 import { db, kvGet, kvSet } from '../lib/db';
-import { parseSyllable, type Syl } from '../lib/pinyin';
+import { parseSyllable, toMarked, type Syl } from '../lib/pinyin';
 import { rangeFrom, trackPitch, voicedValues, type PitchTrack, type Range } from '../lib/pitch';
 import { pick, uid } from '../lib/util';
 
@@ -49,9 +49,33 @@ function randomTarget(lib: Library, mode: 'syl' | 'word' | 'mine'): Target | nul
   return { kind: 'item', item, audio: item.audio[item.audio.length - 1] };
 }
 
+/** Un carácter o una palabra de ejemplo con esa sílaba (con significado), si hay en el vocabulario. */
+function SyllableExample({ lib, syl }: { lib: Library; syl: Syl }) {
+  const same = (x: Syl) => x.initial === syl.initial && x.final === syl.final && x.tone === syl.tone;
+  const char = lib.items.find((i) => i.syls.length === 1 && same(i.syls[0]) && [...i.h].length === 1);
+  const word = char ? null : lib.items.find((i) => i.syls.some(same) && [...i.h].length === i.syls.length);
+  const it = char ?? word;
+  if (!it) return <p className="small muted" style={{ textAlign: 'center' }}>No hay una palabra de ejemplo con esta sílaba en tu vocabulario.</p>;
+  const chars = [...it.h];
+  return (
+    <div style={{ textAlign: 'center', marginTop: 6 }}>
+      <div className="small muted">Ejemplo:</div>
+      <div lang="zh-Hant-TW" style={{ fontSize: 'clamp(40px, 12vw, 56px)' }}>
+        {chars.map((c, i) => (
+          <span key={i} className={same(it.syls[i]) ? `t${it.syls[i].tone}` : 'muted'}>
+            {c}
+          </span>
+        ))}
+      </div>
+      <div className="pinyin">{it.syls.map(toMarked).join(' ')}</div>
+      <div>{it.es}</div>
+    </div>
+  );
+}
+
 export function VoiceScreen() {
   const { lib } = useAppData();
-  const [mode, setMode] = useState<'syl' | 'word' | 'mine'>('syl');
+  const [mode, setMode] = useState<'syl' | 'word' | 'mine'>('word');
   const [target, setTarget] = useState<Target | null>(null);
   const [native, setNative] = useState<{ buf: AudioBuffer; track: PitchTrack; range: Range } | null>(null);
   const [mine, setMine] = useState<{ blob: Blob; buf: AudioBuffer; track: PitchTrack } | null>(null);
@@ -65,7 +89,7 @@ export function VoiceScreen() {
     void kvGet<Range | null>('myVoiceRange', null).then(setMyRange);
   }, []);
   useEffect(() => {
-    if (lib && !target) setTarget(randomTarget(lib, 'syl'));
+    if (lib && !target) setTarget(randomTarget(lib, 'word'));
   }, [lib, target]);
 
   // Analizar al nativo cada vez que cambia el ítem
@@ -238,7 +262,14 @@ export function VoiceScreen() {
       </div>
       {target && (
         <div className="card">
-          {target.kind === 'syl' ? <SylCard syl={target.syl} /> : <ItemCard item={target.item} />}
+          {target.kind === 'syl' ? (
+            <>
+              <SylCard syl={target.syl} />
+              <SyllableExample lib={lib} syl={target.syl} />
+            </>
+          ) : (
+            <ItemCard item={target.item} />
+          )}
           <VoiceTag voice={lib.voices[target.audio.voice]} />
           <button className="btn small" style={{ marginTop: 6 }} onClick={() => setTarget(randomTarget(lib, mode))}>
             🎲 Otra
