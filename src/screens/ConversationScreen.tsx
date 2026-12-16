@@ -474,7 +474,28 @@ export function ConversationScreen() {
         <div className="note">Llegaste a {MAX_TURNS} turnos. ¡Muy bien! Termina para ver el resumen.</div>
       )}
       <button className="btn block" style={{ marginTop: 12 }} disabled={busy || userTurns === 0} onClick={() => void finish()}>
-        ✅ Terminar y ver resumen
+        {busy ? '⏳ Un momento…' : '✅ Terminar y ver resumen'}
+      </button>
+      {userTurns === 0 && <p className="small muted">Para ver un resumen, primero responde al menos una vez.</p>}
+      {err && (
+        <div className="note" role="alert">
+          {err}
+        </div>
+      )}
+      <button
+        className="btn small"
+        style={{ marginTop: 8 }}
+        disabled={busy}
+        onClick={async () => {
+          if (!confirm('¿Salir de esta conversación sin resumen y empezar otra?')) return;
+          await kvSet('conversation', null);
+          setSetup(null);
+          setChat([]);
+          setApi([]);
+          setErr('');
+        }}
+      >
+        🔄 Empezar otra sin resumen
       </button>
       {spentInfo && <p className="small muted">Gastado hoy: US$ {spentInfo.day.toFixed(2)} · este mes: US$ {spentInfo.month.toFixed(2)}</p>}
     </div>

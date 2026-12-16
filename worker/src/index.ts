@@ -104,7 +104,8 @@ async function addSpent(env: Env, usd: number): Promise<void> {
   ]);
 }
 
-export function validateMessages(m: unknown): ClientMessage[] | string {
+/** userLast: en /chat el último mensaje es de la alumna; en /summary puede terminar con el tutor. */
+export function validateMessages(m: unknown, userLast = true): ClientMessage[] | string {
   if (!Array.isArray(m) || m.length === 0) return 'Falta la conversación.';
   if (m.length > 81) return 'La conversación es demasiado larga. Empieza una nueva.';
   for (let i = 0; i < m.length; i++) {
@@ -114,7 +115,7 @@ export function validateMessages(m: unknown): ClientMessage[] | string {
     if (expected === 'user' && (typeof msg.content !== 'string' || msg.content.length > 600)) return 'Mensaje inválido o demasiado largo.';
     if (expected === 'assistant' && !Array.isArray(msg.content)) return 'Mensaje del tutor inválido.';
   }
-  if ((m[m.length - 1] as { role: string }).role !== 'user') return 'El último mensaje debe ser tuyo.';
+  if (userLast && (m[m.length - 1] as { role: string }).role !== 'user') return 'El último mensaje debe ser tuyo.';
   return m as ClientMessage[];
 }
 
@@ -170,7 +171,7 @@ export function makeHandler(createFor: (env: Env) => CreateFn) {
     }
     const setup = validateSetup(body.setup);
     if (typeof setup === 'string') return json({ ok: false, error: setup }, 400, cors);
-    const messages = validateMessages(body.messages);
+    const messages = validateMessages(body.messages, url.pathname === '/chat');
     if (typeof messages === 'string') return json({ ok: false, error: messages }, 400, cors);
 
     const create = createFor(env);

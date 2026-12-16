@@ -1,7 +1,11 @@
-// Prueba de la parte H (conversación) con un servidor SIMULADO: no llama a Claude, no cuesta nada.
+// Prueba de la parte H (conversación) con el servidor REAL del tutor y un Claude SIMULADO: no cuesta nada.
 // Uso: npx vite preview --port 4173 &  y luego  node tests/e2e/conversation.mjs
 import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 
@@ -13,63 +17,75 @@ const check = (c, m) => (c ? console.log('  ✓', m) : (failures++, console.log(
 const turn = (reply, extra = {}) => ({
   heard: '',
   correction: { needed: false, better_hanzi: '', better_pinyin: '', note_es: '' },
+  retry: false,
+  pron: [],
   reply,
   new_words: [],
   note_es: '',
   ...extra,
 });
-let received = [];
-const server = http.createServer(async (req, res) => {
-  const cors = {
-    'Access-Control-Allow-Origin': req.headers.origin ?? '*',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Access-Code',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  };
-  if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
-  const send = (obj, status = 200) => res.writeHead(status, { ...cors, 'Content-Type': 'application/json' }).end(JSON.stringify(obj));
-  if (req.headers['x-access-code'] !== 'prueba') return send({ ok: false, error: 'Código de acceso incorrecto.' }, 401);
-  if (req.url === '/health') return send({ ok: true, model: 'claude-sonnet-5-5', limits: { daily: 0.6, monthly: 8 }, spent: null });
-  let body = '';
-  for await (const ch of req) body += ch;
-  const j = JSON.parse(body);
-  received.push({ path: req.url, j });
-  if (req.url === '/summary') {
-    return send({
-      ok: true,
-      data: {
-        summary_es: '¡Muy bien! Te presentaste con frases claras.',
-        errors: [{ said: '我是墨西哥', better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Para decir tu nacionalidad agrega 人.' }],
-        new_words: [{ hanzi: '墨西哥', pinyin: 'Mòxīgē', es: 'México' }],
-      },
-      cost_usd: 0.002,
-    });
-  }
-  const last = j.messages[j.messages.length - 1].content;
-  let data;
-  if (last === '[EMPEZAR]') data = turn({ hanzi: '你好！你叫什麼名字？', pinyin: 'nǐ hǎo! nǐ jiào shénme míngzi?', es: '¡Hola! ¿Cómo te llamas?' });
-  else if (last.includes('[AYUDA]')) data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是墨西哥人。' });
-  else if (last.startsWith('[REPITE: ') && last !== '[REPITE: 我是墨西哥人] 我是墨西哥人')
-    data = turn(
+
+// Respuestas de un Claude SIMULADO, según el último mensaje de la alumna.
+function fakeTurn(last) {
+  if (last.endsWith('[EMPEZAR]')) return turn({ hanzi: '你好！你叫什麼名字？', pinyin: 'nǐ hǎo! nǐ jiào shénme míngzi?', es: '¡Hola! ¿Cómo te llamas?' });
+  if (last.includes('[AYUDA]')) return turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { note_es: 'Te pregunto de qué país eres. Puedes decir: 我是墨西哥人。' });
+  if (last.startsWith('[REPITE: ') && last !== '[REPITE: 我是墨西哥人] 我是墨西哥人')
+    return turn(
       { hanzi: '差一點！請你再說一次。', pinyin: 'chà yì diǎn! qǐng nǐ zài shuō yí cì.', es: '¡Casi! Dilo otra vez.' },
       {
-        heard: last,
+        heard: last.replace(/^\[[^\]]+\]\s*/, ''),
         retry: true,
         correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Casi. Revisa la sílaba shì.' },
         pron: [{ expected: 'shì', heard: 'sì', part: 'inicial' }],
       },
     );
-  else if (last === '[REPITE: 我是墨西哥人] 我是墨西哥人')
-    data = turn(
-      { hanzi: '很好！墨西哥很遠！', pinyin: 'hěn hǎo! Mòxīgē hěn yuǎn!', es: '¡Muy bien! ¡México está lejos!' },
-      { heard: last, new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] },
-    );
-  else if (last.includes('墨西哥'))
-    data = turn(
+  if (last === '[REPITE: 我是墨西哥人] 我是墨西哥人')
+    return turn({ hanzi: '很好！墨西哥很遠！', pinyin: 'hěn hǎo! Mòxīgē hěn yuǎn!', es: '¡Muy bien! ¡México está lejos!' }, { heard: '我是墨西哥人', new_words: [{ hanzi: '遠', pinyin: 'yuǎn', es: 'lejos' }] });
+  if (last.includes('墨西哥'))
+    return turn(
       { hanzi: '不對喔。我們說：「我是墨西哥人。」請你再說一次。', pinyin: 'bú duì o. wǒmen shuō: wǒ shì Mòxīgē rén. qǐng nǐ zài shuō yí cì.', es: 'No es así. Decimos: «Soy mexicana». Dilo otra vez, por favor.' },
       { heard: last, retry: true, correction: { needed: true, better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'No, así no se dice. Agrega 人 al final.' } },
     );
-  else data = turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { heard: last });
-  send({ ok: true, data, assistant_content: [{ type: 'text', text: JSON.stringify(data) }], cost_usd: 0.001, spent: { day: 0.01, month: 0.2 } });
+  return turn({ hanzi: '你是哪國人？', pinyin: 'nǐ shì nǎ guó rén?', es: '¿De qué país eres?' }, { heard: last });
+}
+const fakeSummary = {
+  summary_es: '¡Muy bien! Te presentaste con frases claras.',
+  errors: [{ said: '我是墨西哥', better_hanzi: '我是墨西哥人', better_pinyin: 'wǒ shì Mòxīgē rén', note_es: 'Para decir tu nacionalidad agrega 人.' }],
+  new_words: [{ hanzi: '墨西哥', pinyin: 'Mòxīgē', es: 'México' }],
+};
+async function fakeCreate(params) {
+  const isSummary = params.output_config.format.schema.required.includes('summary_es');
+  const lastUser = [...params.messages].reverse().find((m) => m.role === 'user').content;
+  const data = isSummary ? fakeSummary : fakeTurn(String(lastUser));
+  return {
+    id: 'msg_fake', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5',
+    content: [{ type: 'text', text: JSON.stringify(data) }], stop_reason: 'end_turn',
+    usage: { input_tokens: 500, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+  };
+}
+
+// El servidor REAL del tutor (worker/src), compilado para Node; solo Claude es simulado.
+const bundle = path.join(here, '..', '..', 'node_modules', '.cache', 'worker-e2e.mjs');
+execSync(`npx esbuild worker/src/index.ts --bundle --format=esm --platform=node --log-level=error --outfile=${bundle}`, { cwd: path.join(here, '..', '..') });
+const { makeHandler } = await import(pathToFileURL(bundle).href);
+const handle = makeHandler(() => fakeCreate);
+const env = { ANTHROPIC_API_KEY: 'falsa', ACCESS_CODE: 'prueba', ALLOWED_ORIGIN: new URL(APP).origin };
+let received = [];
+const server = http.createServer(async (req, res) => {
+  let body = '';
+  for await (const ch of req) body += ch;
+  if (req.method === 'POST') {
+    try {
+      received.push({ path: req.url, j: JSON.parse(body) });
+    } catch {
+      /* no es JSON */
+    }
+  }
+  const headers = {};
+  for (const h of ['origin', 'x-access-code', 'content-type']) if (req.headers[h]) headers[h] = req.headers[h];
+  const r = await handle(new Request('http://localhost:8788' + req.url, { method: req.method, headers, body: req.method === 'POST' ? body : undefined }), env);
+  res.writeHead(r.status, Object.fromEntries(r.headers));
+  res.end(await r.text());
 });
 await new Promise((r) => server.listen(8788, r));
 

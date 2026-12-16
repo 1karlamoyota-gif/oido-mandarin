@@ -147,7 +147,10 @@ describe('Servidor del tutor', () => {
       { role: 'assistant', content: [{ type: 'text', text: JSON.stringify(turn) }] },
       { role: 'user', content: '我是墨西哥人' },
     ];
+    // Una conversación real termina con la respuesta del tutor: el resumen tiene que aceptarlo.
+    messages.push({ role: 'assistant', content: [{ type: 'text', text: JSON.stringify(turn) }] });
     const r = await h(req('/summary', { setup, messages }), env());
+    expect(r.status).toBe(200);
     expect(((await r.json()) as { data: { summary_es: string } }).data.summary_es).toBe('Bien.');
     expect(String(cap.params!.messages[0].content)).toContain('Tutor: 你好，安娜！');
     expect(String(cap.params!.messages[0].content)).toContain('Alumna: 我是墨西哥人');
